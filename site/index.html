@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강승재 포트폴리오</title>
+<meta name="description" content="공간과 이미지, 이야기를 설계합니다. 건축·책·영상·이미지·음악 작업을 도는 탑 하나에 모았어요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="강승재 포트폴리오">
+<meta property="og:description" content="공간과 이미지, 이야기를 설계합니다. 건축·책·영상·이미지·음악 작업을 도는 탑 하나에 모았어요.">
+<meta property="og:image" content="https://sjkang-pf.netlify.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://sjkang-pf.netlify.app/">
+<link rel="canonical" href="https://sjkang-pf.netlify.app/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050505;--ink:#f3f1ea;--dim:#8c8a84}
+*{box-sizing:border-box;min-width:0}
+body{word-break:keep-all;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,40px);position:relative;z-index:5}
+h1{font:700 clamp(28px,4vw,44px)/1.05 "Space Grotesk","Noto Sans KR",sans-serif;margin:0}
+h1 small{display:block;font:400 14px/1.4 "Noto Sans KR",sans-serif;color:var(--dim);margin-top:6px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font:500 15px "Space Grotesk","Noto Sans KR",sans-serif;color:var(--ink);background:transparent;border:1px solid #444;border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+button:focus-visible,.row:focus-visible{outline:2px solid #f6e9a6;outline-offset:3px}
+#stage{position:relative;height:max(560px,calc(100vh - 120px));perspective:1400px;overflow:hidden;cursor:grab;touch-action:pan-y}
+#stage.drag{cursor:grabbing}
+#tower{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.ring{position:absolute;left:0;top:0;transform-style:preserve-3d;transition:opacity .4s}
+.off{opacity:.12;pointer-events:none}
+.card{position:absolute;left:-55px;top:-78px;width:110px;height:156px;border:0;padding:10px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#111;font:700 12px/1.25 "Noto Sans KR",sans-serif;transition:filter .2s}
+.card:hover{filter:brightness(1.15)}
+.card i{font:500 10px "Space Grotesk",sans-serif;font-style:normal;opacity:.7}
+.card b,.poster b{display:block;width:44%;aspect-ratio:1;margin:auto;background:#111;opacity:.85}
+.card.lt,.poster.lt{color:#fff}.card.img,.poster.img{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}.card.img b,.poster.img b,.poster.img i,.poster.img span{visibility:hidden}.card.img i{opacity:.9}
+.card.lt b,.poster.lt b{background:#fff}
+.label{position:absolute;left:clamp(16px,4vw,40px);font:700 13px "Space Grotesk","Noto Sans KR",sans-serif;color:var(--dim);pointer-events:none;z-index:3;transition:opacity .4s}
+.tags{padding:8px clamp(16px,4vw,40px) 16px;border-top:1px solid #1c1c1c;padding-top:20px}
+.note{color:var(--dim);font-size:13px;padding:0 clamp(16px,4vw,40px) 24px}
+#detail{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto}
+.dhead{position:sticky;top:0;display:flex;justify-content:flex-end;padding:16px clamp(16px,4vw,40px);z-index:2}
+.dgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 80px}
+.poster{position:sticky;top:76px;align-self:start;aspect-ratio:110/156;padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;justify-content:space-between;color:#111;font:700 clamp(18px,2.4vw,28px)/1.2 "Noto Sans KR",sans-serif}
+.poster i{font:500 14px "Space Grotesk",sans-serif;font-style:normal;opacity:.7}
+.info h2{font:700 clamp(32px,4.5vw,52px)/1.05 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 20px}
+.info dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 16px;margin:0 0 28px;padding-bottom:28px;border-bottom:1px solid #2a2a2a}
+.info dt{color:var(--dim)}.info dd{margin:0}
+.lead{font-size:19px;line-height:1.6;margin:0 0 48px}
+.info h3{font:700 20px "Space Grotesk","Noto Sans KR",sans-serif;margin:48px 0 10px}
+.info p{max-width:62ch;color:#d8d6cf}
+.ph{aspect-ratio:16/10;background:#161616;border:1px solid #262626;display:grid;place-items:center;color:var(--dim);font-size:13px;margin:16px 0}
+@media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}.poster{position:relative;top:0;width:min(100%,320px)}}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:13px;padding:0 clamp(16px,4vw,40px) 24px}
+.foot a{color:var(--dim)}
+.sec h3{font:700 20px "Space Grotesk","Noto Sans KR",sans-serif;margin:48px 0 10px}
+.sec p{white-space:pre-line}
+.gal img{display:block;width:100%;margin:16px 0;background:#111}
+#admin{position:fixed;inset:0;z-index:30;background:#0c0c0c;overflow-y:auto}
+.ahead{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,40px);background:#0c0c0c;border-bottom:1px solid #222}
+.ahead h2{font:700 22px "Space Grotesk","Noto Sans KR",sans-serif;margin:0}
+.agrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 80px}
+@media(max-width:760px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.afl{margin-bottom:18px}
+.afl>div{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.afl h4{flex:1;margin:0;font:700 14px "Noto Sans KR",sans-serif}
+.afl h4 small{color:var(--dim);font-weight:400;margin-left:6px}
+.aw{display:flex;align-items:center;gap:6px}
+.aw>button:first-child{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:#151515;border:1px solid #232323;color:var(--ink);padding:6px;min-height:44px;cursor:pointer;font:14px "Noto Sans KR",sans-serif}
+.aw>button[aria-current=true]{border-color:#f6e9a6}
+.aw .sw{width:26px;height:37px;flex:none;background-size:cover;background-position:center}
+.aw .hid{color:var(--dim);font-size:12px}
+.mini{background:transparent;border:1px solid #333;color:var(--ink);min-width:36px;min-height:36px;cursor:pointer;font-size:13px;padding:0 8px}
+.mini:disabled{opacity:.3;cursor:default}
+.aform label{display:block;font-size:13px;color:var(--dim);margin:14px 0 4px}
+.aform input[type=text],.aform select,.aform textarea{width:100%;font:16px "Noto Sans KR",sans-serif;background:#151515;color:var(--ink);border:1px solid #2c2c2c;padding:10px}
+.aform textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.cov{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.cov .pv{width:110px;height:156px;background-size:cover;background-position:center;border:1px solid #2c2c2c}
+.sws{display:flex;gap:6px;flex-wrap:wrap}
+.sws button{width:36px;height:36px;border:2px solid transparent;cursor:pointer}
+.sws button[aria-pressed=true]{border-color:#fff;outline:1px solid #000}
+.gl{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.gl div{position:relative;width:96px;height:68px;background-size:cover;background-position:center;border:1px solid #2c2c2c}
+.gl div button{position:absolute;top:2px;right:2px;background:#000c;color:#fff;border:0;min-width:28px;min-height:28px;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:24px;position:sticky;bottom:0;background:#0c0c0c;padding:12px 0;border-top:1px solid #222}
+.acts .st{color:var(--dim);font-size:13px}
+.pill.pri{background:var(--ink);color:#000;border-color:var(--ink)}
+.pill.warn{border-color:#e63312;color:#ff8a73}
+.file{font-size:14px;color:var(--dim)}
+.card.gone{visibility:hidden}
+#fadeR{position:absolute;top:0;right:0;bottom:0;width:72px;background:linear-gradient(to right,transparent,var(--bg));pointer-events:none;z-index:4;opacity:0}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card em{position:absolute;font-style:normal}
+.card .play{top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:11px;cursor:pointer;grid-auto-flow:column;gap:2px;align-items:end;padding-bottom:9px;padding-top:9px}
+.card .play:not(:has(s)){align-items:center;padding:0}
+.card .play s{display:block;width:3px;height:12px;background:#fff;transform-origin:bottom;animation:eq .6s ease-in-out infinite alternate}
+.card .play s:nth-child(2){animation-delay:.2s}.card .play s:nth-child(3){animation-delay:.4s}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.card.playing{box-shadow:0 0 0 2px #f6e9a6,0 0 28px #f6e9a666}
+.card .vid{bottom:auto;top:8px;right:8px;font:500 9px "Space Grotesk","Noto Sans KR",sans-serif;background:#000a;color:#fff;padding:2px 5px}
+.card video,.poster video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.poster{overflow:hidden}.poster>*:not(video){position:relative;z-index:1}
+.card.pro{box-shadow:0 0 0 1px #ffffff40,0 0 40px #f6ecd926}
+.fly{position:fixed!important;left:0!important;top:0!important;z-index:40;transform-origin:0 0;pointer-events:none;will-change:transform}
+.media{display:block;width:100%;margin:0 0 24px}
+.info a{color:var(--ink)}
+.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ok{font-size:13px;color:#b7c23a}
+.chk{display:flex!important;gap:8px;align-items:center;color:var(--ink)!important;font-size:14px!important}
+.chk input{width:20px;height:20px}
+#stage.wait #tower,#stage.wait .label{visibility:hidden}
+@media (hover:none){#track{height:calc(max(560px,100vh - 120px) + 70vh)}#stage{position:sticky;top:0}}
+@media (prefers-reduced-motion:reduce){.ring,.label{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>강승재<small>공간과 이미지, 이야기를 설계합니다</small></h1>
+  <nav aria-label="보기">
+    <button class="pill" id="m-tower" aria-pressed="true" data-m="tower">Tower</button>
+    <button class="pill" id="m-list" aria-pressed="false" data-m="list">List</button>
+  </nav>
+</header>
+<div id="track"><div id="stage" class="wait" aria-label="작업 타워: 드래그해서 돌리고 카드를 눌러 열기"><canvas id="sky" aria-hidden="true"></canvas><div id="tower"></div><div id="fadeR" aria-hidden="true"></div></div></div>
+<nav class="tags" aria-label="태그">
+  <button class="pill" id="f-all" aria-pressed="true" data-f="all"># All</button>
+  <button class="pill" id="f-a" aria-pressed="false" data-f="A"># Architecture</button>
+  <button class="pill" id="f-v" aria-pressed="false" data-f="V"># Visual &amp; Content</button>
+</nav>
+<div class="foot"><span>© 강승재</span></div>
+
+<div id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="dhead"><button class="pill" id="dx">닫기</button></div>
+  <div class="dgrid">
+    <div class="poster" id="dp"><i id="dpy"></i><b></b><span id="dpt"></span></div>
+    <div class="info" id="dinfo">
+      <h2 id="dt"></h2>
+      <dl id="dl"></dl>
+      <p class="lead" id="dlead"></p>
+      <div id="dsec"></div>
+    </div>
+  </div>
+</div>
+
+<div id="admin" hidden role="dialog" aria-modal="true" aria-labelledby="ah">
+  <div class="ahead">
+    <h2 id="ah">카드 관리</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="pill" id="addFloor">+ 층 추가</button>
+      <button class="pill" id="ax">사이트로 돌아가기</button>
+    </div>
+  </div>
+  <p class="note" id="anote" hidden></p>
+  <div class="agrid">
+    <div id="alist"></div>
+    <div id="aform" class="aform"><p class="note" style="padding:0">왼쪽에서 카드나 층을 고르세요.</p></div>
+  </div>
+</div>
+
+<script id="site-data" type="application/json">{"floors": [{"id": "arch", "f": "A", "name": "건축", "order": 0}, {"id": "books", "f": "V", "name": "책·글", "order": 1}, {"id": "content", "f": "V", "name": "콘텐츠", "order": 2}, {"id": "image", "f": "V", "name": "이미지", "order": 4}, {"id": "music", "f": "V", "name": "음악", "order": 5}, {"id": "video", "f": "V", "name": "영상", "order": 3}], "works": [{"id": "arch-1", "color": "red", "ctx": "", "floor": "arch", "gallery": [], "hidden": false, "img": "covers/sfs.jpg", "lead": "\"엄마, 나 도서관 때문에 학교가 가고 싶어졌어!\" 한 학생의 말이 남은 도서관 리노베이션.", "mine": "", "order": 0, "out": "", "proc": "", "result": "준공 · 공간 SPACE 게재", "role": "PM", "title": "서울외국인학교 초등 도서관", "year": "2019"}, {"id": "arch-2", "color": "yel", "ctx": "", "floor": "arch", "gallery": [], "hidden": false, "img": "covers/wans.jpg", "lead": "회사 밖에서 처음부터 끝까지 직접 만든 작은 공간.", "mine": "", "order": 1, "out": "", "proc": "", "result": "준공, 영업 중", "role": "설계 (대학원 동료와 공동)", "title": "논현동 와인바 완스", "year": "2022"}, {"id": "arch-3", "color": "blue", "ctx": "", "floor": "arch", "gallery": [], "hidden": false, "img": "covers/arcade.jpg", "lead": "서울광장 아래 지하철역사를 상상한 제안.", "mine": "", "order": 2, "out": "", "proc": "", "result": "지하철역사 상상공모전 동영상 부문 최우수상", "role": "설계 · 영상", "title": "서울아케이드", "year": "2023"}, {"id": "arch-4", "color": "cream", "ctx": "", "floor": "arch", "gallery": [], "hidden": false, "img": "covers/chambord.jpg", "lead": "미완의 고성 위에 겹쳐 쓴 유토피아.", "mine": "", "order": 3, "out": "", "proc": "", "result": "프랑스 샴보르 고성 전시", "role": "전시 이미지·영상 PM", "title": "샴보르 Utopian Palimpsest", "year": "2019"}, {"id": "arch-5", "color": "green", "ctx": "", "floor": "arch", "gallery": [], "hidden": false, "img": "covers/jangan.jpg", "lead": "중고차시장을 공원마을로 바꾸는 제안.", "mine": "", "order": 4, "out": "", "proc": "", "result": "SH 청년건축가 설계공모 입선", "role": "설계", "title": "장안평 중고차 공원마을", "year": "2021"}, {"id": "arch-6", "color": "pink", "ctx": "", "floor": "arch", "gallery": [], "hidden": false, "img": "covers/hagye.jpg", "lead": "공공임대주택 국제설계공모.", "mine": "", "order": 5, "out": "", "proc": "", "result": "1차 1위, 2차 2위", "role": "입면계획 (유선)", "title": "하계5단지 국제설계공모", "year": "2021"}, {"id": "arch-7", "color": "olive", "ctx": "", "floor": "arch", "gallery": [], "hidden": false, "img": "covers/buam.jpg", "lead": "건축주 설득을 위해 애쓴 단독주택.", "mine": "", "order": 6, "out": "", "proc": "", "result": "미준공", "role": "PM", "title": "부암동 주택", "year": "2018"}, {"id": "arch-8", "color": "white", "ctx": "", "floor": "arch", "gallery": [], "hidden": false, "img": "covers/daegu.jpg", "lead": "복식문화관 증축.", "mine": "", "order": 7, "out": "", "proc": "", "result": "설계용역", "role": "평면·단면계획 (유선)", "title": "국립대구박물관 복식문화관", "year": "2023"}, {"id": "books-1", "color": "cream", "ctx": "", "floor": "books", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 0, "out": "", "proc": "", "result": "잡지 게재", "role": "영한 번역", "title": "공간 SPACE 625호 번역", "year": "2019"}, {"id": "books-2", "color": "red", "ctx": "", "floor": "books", "gallery": [], "hidden": false, "img": "media/c470d9f98f256ac38824fe7ecf695336.jpg", "lead": "", "mine": "", "order": 1, "out": "", "proc": "", "result": "존 홍 지음 단행본", "role": "영한 번역", "title": "새로 사는 동대문", "year": "2019"}, {"id": "books-3", "color": "yel", "ctx": "", "floor": "books", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 2, "out": "", "proc": "", "result": "예시 자리", "role": "글", "title": "브런치 글", "year": "2027"}, {"id": "books-4", "color": "blue", "ctx": "", "floor": "books", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 3, "out": "", "proc": "", "result": "예시 자리", "role": "글", "title": "공간 혐오 노트", "year": "2027"}, {"id": "content-1", "color": "green", "ctx": "", "floor": "content", "gallery": [], "hidden": false, "img": "", "lead": "회고의 가치를 일상과 잇는 콘텐츠.", "mine": "", "order": 0, "out": "", "proc": "", "result": "인스타그램 팔로워 4천, 콘텐츠 200여 개", "role": "콘텐츠 제작·운영", "title": "리틀캐빈클럽", "year": "2026"}, {"id": "content-2", "color": "pink", "ctx": "", "floor": "content", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 1, "out": "", "proc": "", "result": "일간 카테고리 9위", "role": "제작·진행", "title": "회고 팟캐스트", "year": "2026"}, {"id": "content-3", "color": "cream", "ctx": "", "floor": "content", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 2, "out": "", "proc": "", "result": "인쇄용 템플릿", "role": "디자인", "title": "주간회고 템플릿", "year": "2026"}, {"id": "content-4", "color": "olive", "ctx": "", "floor": "content", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 3, "out": "", "proc": "", "result": "온라인 시즌제 모임", "role": "운영", "title": "멤버십 시즌", "year": "2026"}, {"id": "image-1", "color": "pink", "ctx": "", "floor": "image", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 0, "out": "", "proc": "", "result": "예시 자리", "role": "", "title": "이미지 01", "year": ""}, {"id": "image-2", "color": "green", "ctx": "", "floor": "image", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 1, "out": "", "proc": "", "result": "예시 자리", "role": "", "title": "이미지 02", "year": ""}, {"id": "image-3", "color": "blue", "ctx": "", "floor": "image", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 2, "out": "", "proc": "", "result": "예시 자리", "role": "", "title": "이미지 03", "year": ""}, {"id": "image-4", "color": "red", "ctx": "", "floor": "image", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 3, "out": "", "proc": "", "result": "예시 자리", "role": "", "title": "이미지 04", "year": ""}, {"id": "image-5", "color": "yel", "ctx": "", "floor": "image", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 4, "out": "", "proc": "", "result": "예시 자리", "role": "", "title": "이미지 05", "year": ""}, {"id": "music-1", "color": "olive", "ctx": "", "floor": "music", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 0, "out": "", "proc": "", "result": "Ableton 작업", "role": "작곡", "title": "ASDF Project", "year": "2013"}, {"id": "music-2", "color": "cream", "ctx": "", "floor": "music", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 1, "out": "", "proc": "", "result": "밴드 공연", "role": "연주", "title": "BANDARCH", "year": "2013"}, {"id": "music-3", "color": "blue", "ctx": "", "floor": "music", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 2, "out": "", "proc": "", "result": "예시 자리", "role": "연주", "title": "재즈 피아노 기록", "year": "2027"}, {"id": "video-1", "color": "blue", "ctx": "", "floor": "video", "gallery": [], "hidden": false, "img": "covers/arcade.jpg", "lead": "", "mine": "", "order": 0, "out": "", "proc": "", "result": "최우수상", "role": "영상", "title": "서울아케이드 영상", "year": "2023"}, {"id": "video-2", "color": "red", "ctx": "", "floor": "video", "gallery": [], "hidden": false, "img": "covers/chambord.jpg", "lead": "", "mine": "", "order": 1, "out": "", "proc": "", "result": "전시", "role": "영상", "title": "샴보르 전시 영상", "year": "2019"}, {"id": "video-3", "color": "yel", "ctx": "", "floor": "video", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 2, "out": "", "proc": "", "result": "폴리 사운드 직접 녹음", "role": "영상·사운드", "title": "새터 영상", "year": "2013"}, {"id": "video-4", "color": "white", "ctx": "", "floor": "video", "gallery": [], "hidden": false, "img": "", "lead": "", "mine": "", "order": 3, "out": "", "proc": "", "result": "BANDARCH", "role": "촬영·편집", "title": "밴드 공연 영상", "year": "2013"}], "profile": {"color": "cream", "email": "", "insta": "", "intro": "강승재", "lead": "공간과 이미지, 이야기를 설계합니다.", "name": "SJ KANG", "photo": ""}}</script>
+<script>
+{
+const C={red:'#e63312',cream:'#f6ecd9',yel:'#f6e9a6',blue:'#2a4fc9',green:'#3a9a16',pink:'#f5b8c8',olive:'#b7c23a',white:'#fafafa'};
+const CN={red:'빨강',cream:'크림',yel:'노랑',blue:'파랑',green:'초록',pink:'분홍',olive:'올리브',white:'흰색'};
+const LT=['red','blue','green'];
+// 기본 데이터: 저장된 데이터를 못 읽을 때(로그인 안 한 방문자 등) 보여 줌
+const SEED=[
+ ['arch','건축','A',[
+  ['서울외국인학교 초등 도서관','2019','red','PM','준공 · 공간 SPACE 게재','"엄마, 나 도서관 때문에 학교가 가고 싶어졌어!" 한 학생의 말이 남은 도서관 리노베이션.','covers/sfs.jpg'],
+  ['논현동 와인바 완스','2022','yel','설계 (대학원 동료와 공동)','준공, 영업 중','회사 밖에서 처음부터 끝까지 직접 만든 작은 공간.','covers/wans.jpg'],
+  ['서울아케이드','2023','blue','설계 · 영상','지하철역사 상상공모전 동영상 부문 최우수상','서울광장 아래 지하철역사를 상상한 제안.','covers/arcade.jpg'],
+  ['샴보르 Utopian Palimpsest','2019','cream','전시 이미지·영상 PM','프랑스 샴보르 고성 전시','미완의 고성 위에 겹쳐 쓴 유토피아.','covers/chambord.jpg'],
+  ['장안평 중고차 공원마을','2021','green','설계','SH 청년건축가 설계공모 입선','중고차시장을 공원마을로 바꾸는 제안.','covers/jangan.jpg'],
+  ['하계5단지 국제설계공모','2021','pink','입면계획 (유선)','1차 1위, 2차 2위','공공임대주택 국제설계공모.','covers/hagye.jpg'],
+  ['부암동 주택','2018','olive','PM','미준공','건축주 설득을 위해 애쓴 단독주택.','covers/buam.jpg'],
+  ['국립대구박물관 복식문화관','2023','white','평면·단면계획 (유선)','설계용역','복식문화관 증축.','covers/daegu.jpg']]],
+ ['books','책·글','V',[
+  ['공간 SPACE 625호 번역','2019','cream','영한 번역','잡지 게재',''],
+  ['새로 사는 동대문','2019','red','영한 번역','존 홍 지음 단행본',''],
+  ['브런치 글','2027','yel','글','예시 자리',''],
+  ['공간 혐오 노트','2027','blue','글','예시 자리','']]],
+ ['content','콘텐츠','V',[
+  ['리틀캐빈클럽','2026','green','콘텐츠 제작·운영','인스타그램 팔로워 4천, 콘텐츠 200여 개','회고의 가치를 일상과 잇는 콘텐츠.'],
+  ['회고 팟캐스트','2026','pink','제작·진행','일간 카테고리 9위',''],
+  ['주간회고 템플릿','2026','cream','디자인','인쇄용 템플릿',''],
+  ['멤버십 시즌','2026','olive','운영','온라인 시즌제 모임','']]],
+ ['video','영상','V',[
+  ['서울아케이드 영상','2023','blue','영상','최우수상','','covers/arcade.jpg'],
+  ['샴보르 전시 영상','2019','red','영상','전시','','covers/chambord.jpg'],
+  ['새터 영상','2013','yel','영상·사운드','폴리 사운드 직접 녹음',''],
+  ['밴드 공연 영상','2013','white','촬영·편집','BANDARCH','']]],
+ ['image','이미지','V',[
+  ['이미지 01','','pink','','예시 자리',''],['이미지 02','','green','','예시 자리',''],['이미지 03','','blue','','예시 자리',''],['이미지 04','','red','','예시 자리',''],['이미지 05','','yel','','예시 자리','']]],
+ ['music','음악','V',[
+  ['ASDF Project','2013','olive','작곡','Ableton 작업',''],['BANDARCH','2013','cream','연주','밴드 공연',''],['재즈 피아노 기록','2027','blue','연주','예시 자리','']]]
+];
+let FL=SEED.map(([id,name,f],i)=>({id,name,f,order:i}));
+let WK=SEED.flatMap(([fid,,,items])=>items.map((a,j)=>({id:fid+'-'+(j+1),floor:fid,title:a[0],year:a[1],color:a[2],role:a[3],result:a[4],lead:a[5],img:a[6]||'',gallery:[],ctx:'',mine:'',proc:'',out:'',order:j,hidden:false})));
+const PR0={name:'강승재',lead:'공간과 이미지, 이야기를 설계합니다.',intro:'',email:'',insta:'',photo:'',color:'cream'};
+let PR={...PR0};
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^(covers\/[\w.-]+|media\/[\w.-]+|\/_blob\/[\w.-]+)$/.test(u||'')?u:'';
+// 공개용 정적 사이트: 내보낼 때 굳힌 카드 데이터가 여기 들어감(비어 있으면 저장소·예비 카드 사용)
+const STATIC=(()=>{try{const t=($('site-data')?.textContent||'').trim();return t?JSON.parse(t):null}catch(_){return null}})();
+if(STATIC){FL=(STATIC.floors||FL).slice().sort((a,b)=>(a.order??0)-(b.order??0));WK=STATIC.works||WK;PR={...PR0,...(STATIC.profile||{})}}
+const col=w=>C[w.color]?w.color:'cream';
+const bgOf=(w,grad)=>safe(w.img)?`${grad?'linear-gradient(to top,rgba(0,0,0,.7),transparent 42%),':''}#111 url('${safe(w.img)}') center/cover`:C[col(w)];
+const byOrder=(a,b)=>(a.order??0)-(b.order??0);
+const clamp=x=>Math.min(1,Math.max(0,x));
+const shapes=['50%','0','50% 0','0 50%'];
+const tower=$('tower'),stage=$('stage'),fadeR=$('fadeR'),sky=$('sky'),sx=sky.getContext('2d');
+const gap=165,rnd={},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rings=[],state=[],ringEls=[],labs=[],cardEls=[],n=0,filt='all';
+let ip=still||location.hash==='#list'?1:0; // 인트로 진행도
+let go=false; // 데이터·표지를 받은 뒤에 인트로 시작
+const touch=matchMedia('(hover: none)').matches,track=$('track');
+let rbT=0,sig='';const rebuild=()=>{clearTimeout(rbT);rbT=setTimeout(()=>{const g=JSON.stringify([FL,WK,PR]);if(g===sig)return;sig=g;build()},0)};
+
+function proWork(){return {id:'_pro',title:PR.name||'강승재',year:'About',color:PR.color,img:PR.photo,lead:PR.lead,pro:1}}
+function build(){
+  const fr=FL.map(f=>({...f,items:WK.filter(w=>w.floor===f.id&&!w.hidden).sort(byOrder)})).filter(r=>r.items.length);
+  fr.forEach(r=>{if(!(r.id in rnd))rnd[r.id]=Math.random()});
+  fr.sort((a,b)=>rnd[a.id]-rnd[b.id]);
+  rings=[{id:'_pro',name:'About',f:'P',pro:1,items:[proWork()]},...fr];
+  n=rings.length;
+  const old={};state.forEach((s,i)=>{if(rings_prev[i])old[rings_prev[i]]=s});
+  state=rings.map((r,i)=>{
+    if(r.pro)return {a:0,speed:0,slow:1,R:0,off:0,ov:0};
+    const m=r.items.length,k=r.items.findIndex(w=>w.featured);
+    return {a:old[r.id]?.a??(k>=0?-k*360/m:Math.random()*360),speed:(i%2?-1:1)*(6+i*0.8),slow:1,R:Math.min(430,Math.max(70,38*m-45)),off:old[r.id]?.off||0,ov:0};
+  });
+  rings_prev=rings.map(r=>r.id);
+  tower.innerHTML=rings.map((r,i)=>`<div class="ring" data-f="${esc(r.f)}">${r.items.map((w,j)=>{const im=!!safe(w.img);
+    return `<button class="card${im?' img':LT.includes(col(w))?' lt':''}${r.pro?' pro':''}" data-r="${i}" data-j="${j}" style="background:${bgOf(w,1)}"><i>${esc(w.year)}</i><b style="border-radius:${r.pro?'50%':shapes[(i+j)%4]}"></b><span>${esc(w.title)}</span>${safe(w.audio)?'<em class="play" title="15초 미리듣기">▶</em>':''}${safe(w.video)?'<em class="vid">영상</em>':''}</button>`}).join('')}</div>`).join('');
+  stage.querySelectorAll('.label').forEach(l=>l.remove());
+  stage.insertAdjacentHTML('beforeend',rings.map(r=>`<div class="label" data-f="${esc(r.f)}">${esc(r.name)}</div>`).join(''));
+  ringEls=[...tower.querySelectorAll('.ring')];labs=[...stage.querySelectorAll('.label')];
+  cardEls=ringEls.map(r=>[...r.querySelectorAll('.card')]);
+  if(ip<1){const t0=go?ip*5.4:0;cardEls.forEach((cs,i)=>cs.forEach((c,j)=>{c._s={d:t0+(go?.4:1)*(i*.38+j*.13)};c.style.visibility='hidden'}))}
+  applyFilter();layout();makeStars();
+}
+let rings_prev=[];
+let scale=1,listX0=-400,stageH=600,stageW=0,labX=16;
+function layout(){
+  const w=stage.clientWidth,h=stage.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+  const rmax=Math.max(260,...state.map(x=>x.R));scale=Math.min(1,w/(2*rmax+200),h/(gap*Math.max(n,1)+300));
+  stageH=h;stageW=w;sky.width=w*dpr;sky.height=h*dpr;sx.setTransform(dpr,0,0,dpr,0,0);
+  if(!labs[0])return;
+  const lab=labs[0].getBoundingClientRect(),st=stage.getBoundingClientRect();
+  listX0=(lab.left-st.left+84-w/2)/scale+55;labX=lab.left-st.left;
+}
+const ro=new ResizeObserver(layout);ro.observe(stage);
+
+// 별: 탑일 땐 탑과 함께 돌고, 리스트일 땐 각 층의 줄을 따라 점선으로 늘어섬
+let stars=[];
+function makeStars(){
+  const N=innerWidth<700?150:260,H=(n*gap)/2+320;
+  stars=Array.from({length:N},(_,i)=>{const old=stars[i];return {
+    r:old?.r??260+Math.random()*1000,t:old?.t??Math.random()*360,y:old?.y??(Math.random()-.5)*2*H,
+    row:Math.floor(Math.random()*Math.max(n-1,1)),lx:Math.random(),k:Math.random(),tw:Math.random()*6.28,px:null,py:null}});
+}
+let spin=0;
+function drawSky(t,cx,cy,u,ie){
+  const W=stageW,H=stageH,P=1400,s=scale;sx.clearRect(0,0,W,H);
+  const x0=(labX-W/2)/s,span=(W/2)/s-x0,cX=Math.cos(cx*D),sX=Math.sin(cx*D),cY=Math.cos(cy*D),sY=Math.sin(cy*D);
+  const grow=1+(1-ie)*5;
+  sx.lineCap='round';sx.fillStyle=sx.strokeStyle='#f3f1ea';
+  for(const p of stars){
+    const a=(p.t+spin)*D;
+    let x=p.r*Math.sin(a)*grow,y=p.y*grow,z=p.r*Math.cos(a)*grow-(1-ie)*1500;
+    const v=ease(clamp(u*1.35-p.k*.35));
+    if(v>0){
+      const ly=(p.row-(n-1)/2)*gap+gap/2, lx=x0+Math.round(p.lx*span/22)*22;
+      x+=(lx-x)*v;y+=(ly-y)*v;z+=(0-z)*v;
+    }
+    const x1=x*cY+z*sY,z1=-x*sY+z*cY,y2=y*cX-z1*sX,z2=y*sX+z1*cX;
+    const d=P-z2*s;if(d<60){p.px=null;continue}
+    const k=P/d,X=W/2+x1*s*k,Y=H/2+y2*s*k;
+    const al=(.22+.4*Math.min(1,k))*(.75+.25*Math.sin(t/700+p.tw))*(.4+.6*ie);
+    const lw=Math.max(.9,Math.min(2.4,1.3*k*s+.5));
+    if(p.px!=null&&Math.hypot(X-p.px,Y-p.py)>3){streak.push(p.px,p.py,X,Y)}
+    else{sx.globalAlpha=al;sx.fillRect(X-lw/2,Y-lw/2,lw,lw)}
+    p.px=X;p.py=Y;
+  }
+  if(streak.length){sx.globalAlpha=.3;sx.lineWidth=1.1;sx.beginPath();for(let i=0;i<streak.length;i+=4){sx.moveTo(streak[i],streak[i+1]);sx.lineTo(streak[i+2],streak[i+3])}sx.stroke();streak.length=0}
+  sx.globalAlpha=1;
+}
+const streak=[];
+
+let drag=null,offset=0,vel=0,last=performance.now(),moved=0;
+let tx=-12,ty=0,cx=-12,cy=0;
+let goal=0,from=0,p=1,u=0;
+const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
+const outE=x=>1-(1-x)**3;
+const smooth=x=>x*x*x*(x*(6*x-15)+10);
+stage.addEventListener('pointermove',e=>{
+  if(touch)return;
+  const b=stage.getBoundingClientRect(),py=(e.clientY-b.top)/b.height,px=(e.clientX-b.left)/b.width;
+  tx=-28+py*44; ty=(px-.5)*16;
+});
+stage.addEventListener('pointerleave',()=>{if(!touch){tx=-12;ty=0}});
+const sp=124,D=Math.PI/180;
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(stage.clientHeight!==stageH||stage.clientWidth!==stageW)layout();
+  if(p<1){p=still?1:Math.min(1,p+dt/1.3);u=from+(goal-from)*ease(p)}
+  if(go&&ip<1)ip=Math.min(1,ip+dt/5.4);
+  if(touch){const r=track.getBoundingClientRect(),q=clamp(-r.top/Math.max(1,r.height-stageH));tx=-28+q*44;ty=0}
+  if(!drag){offset+=vel*dt;vel*=0.94}
+  if(!still)spin+=(3*(1-u))*dt;
+  const k=still?1:Math.min(1,dt*4);cx+=(tx*(1-u)-cx)*k;cy+=(ty*(1-u)-cy)*k;
+  state.forEach((s,i)=>{
+    const r=rings[i];
+    if(!still)s.a+=s.speed*s.slow*dt*(1-u);
+    const y=(i-(n-1)/2)*gap,m=cardEls[i].length,step=360/m;
+    // 리스트: 줄마다 가로로 밀기
+    const maxOff=Math.max(0,(m-1)*sp-((stageW/2)/scale-listX0-70));
+    if(goal===0)s.off+=(0-s.off)*Math.min(1,dt*5);
+    else if(!(ldrag&&ldrag.i===i)){s.off+=s.ov*dt;s.ov*=Math.pow(.04,dt);
+      if(s.off<0){s.off+=(0-s.off)*Math.min(1,dt*10);s.ov=0}else if(s.off>maxOff){s.off+=(maxOff-s.off)*Math.min(1,dt*10);s.ov=0}}
+    labs[i].style.top=(stageH/2+y*scale*Math.cos(cx*D)-8)+'px';
+    labs[i].style.opacity=ip<1?smooth(clamp((ip*5.4-i*.38)/1.4)):'';
+    cardEls[i].forEach((c,j)=>{
+      const lag=clamp(u*1.25-j*0.03),v=u>=1?1:u<=0?0:lag;
+      let th=r.pro?(still?0:Math.sin(t/1600)*14):s.a+offset+j*step,rad=s.R,drop=0;
+      // 입장: 각 줄이 도는 방향을 따라 바깥 궤도에서 한 장씩 미끄러져 들어옴
+      if(c._s){
+        const e=smooth(clamp((ip*5.4-c._s.d)/2)),q=1-e;
+        if(e<=0){if(c.style.visibility!=='hidden')c.style.visibility='hidden';return}
+        if(c.style.visibility)c.style.visibility='';
+        if(r.pro)drop=-q*140;else{th-=Math.sign(s.speed||1)*q*130;rad+=q*340;drop=q*q*90}
+        if(ip>=1)c._s=null;
+      }
+      const nrm=((th%360)+540)%360-180;
+      let X0=rad*Math.sin(th*D),Z0=rad*Math.cos(th*D),x1=listX0+j*sp-s.off;
+      const out=v>.5&&x1<listX0-60;if(out!==!!c._h){c._h=out;c.classList.toggle('gone',out)}
+      let X=X0+(x1-X0)*v,Y=y+drop+(r.pro&&!still?Math.sin(t/900)*5*(1-v):0),Z=Z0*(1-v),R=th-nrm*v;
+      c.style.transform=`translate3d(${X}px,${Y}px,${Z}px) rotateY(${R}deg)`;
+    });
+  });
+  tower.style.transform=`scale(${scale}) rotateX(${cx}deg) rotateY(${cy}deg)`;
+  fadeR.style.opacity=u;
+  drawSky(t,cx,cy,u,outE(ip));
+  requestAnimationFrame(frame);
+}
+tower.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(!c)return;if(state[c.dataset.r])state[c.dataset.r].slow=.15;hoverVideo(c,true)});
+tower.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;if(state[c.dataset.r])state[c.dataset.r].slow=1;hoverVideo(c,false)});
+let ldrag=null;
+const rowAt=cy0=>{const b=stage.getBoundingClientRect(),i=Math.round((cy0-b.top-stageH/2)/(gap*scale)+(n-1)/2);return i>=0&&i<n?i:-1};
+stage.addEventListener('pointerdown',e=>{
+  moved=0;
+  if(goal===1){const i=rowAt(e.clientY);if(i>=0){ldrag={x:e.clientX,i,t:performance.now()};state[i].ov=0}return}
+  drag={x:e.clientX};stage.classList.add('drag')});
+stage.addEventListener('wheel',e=>{
+  if(goal!==1)return;const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:(e.shiftKey?e.deltaY:0);if(!dx)return;
+  const i=rowAt(e.clientY);if(i<0)return;e.preventDefault();state[i].off+=dx/scale;state[i].ov=0},{passive:false});
+addEventListener('pointermove',e=>{
+  if(ldrag){const dx=e.clientX-ldrag.x,now=performance.now();ldrag.x=e.clientX;moved+=Math.abs(dx);const s=state[ldrag.i];if(s){s.off-=dx/scale;s.ov=-dx/scale/Math.max(.008,(now-ldrag.t)/1000)*.6}ldrag.t=now;return}
+  if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;moved+=Math.abs(dx);offset+=dx*0.35;vel=dx*12});
+addEventListener('pointerup',()=>{drag=null;ldrag=null;stage.classList.remove('drag')});
+addEventListener('pointercancel',()=>{drag=null;ldrag=null;stage.classList.remove('drag')});
+const workOf=c=>rings[+c.dataset.r]?.items[+c.dataset.j];
+
+// 영상 카드: 마우스를 올리면 카드 안에서 무음 루프
+function hoverVideo(c,on){
+  const w=workOf(c),src=w&&safe(w.video);if(!src)return;
+  let v=c.querySelector('video');
+  if(on&&!v){v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,autoplay:true,src});v.setAttribute('aria-hidden','true');c.append(v);v.play?.().catch(()=>{})}
+  if(!on&&v)v.remove();
+}
+// 음악 카드: ▶를 누르면 15초 미리듣기
+const au=new Audio();let auCard=null,auT=0;
+function stopAudio(){au.pause();clearTimeout(auT);if(auCard){auCard.classList.remove('playing');const p=auCard.querySelector('.play');if(p)p.textContent='▶'}auCard=null}
+function toggleAudio(c){
+  const w=workOf(c);if(!w||!safe(w.audio))return;
+  if(auCard===c){stopAudio();return}
+  stopAudio();auCard=c;c.classList.add('playing');c.querySelector('.play').innerHTML='<s></s><s></s><s></s>';
+  au.src=safe(w.audio);
+  const go=()=>{try{au.currentTime=+w.aStart||0}catch(_){}au.play().catch(stopAudio);auT=setTimeout(stopAudio,15000)};
+  au.addEventListener('loadedmetadata',go,{once:true});au.load();
+}
+au.addEventListener('ended',stopAudio);
+
+// 상세 + 날아가는 전환
+const detail=$('detail'),pp=$('dp');let opener=null,busy=false;
+const GUIDE=[['맥락','ctx','어떤 문제와 조건에서 시작했는지 두세 문장으로 씁니다.','과정 이미지 자리'],['내 역할','mine','맡은 범위와 직접 결정한 것을 씁니다.',''],['과정','proc','핵심 아이디어가 어떻게 형태가 됐는지 이미지와 함께 보여 줍니다.','도면·스케치·스틸 자리'],['결과','out','준공, 수상, 숫자처럼 확인할 수 있는 결과를 씁니다.','완성 사진·영상 자리']];
+function linkRow(label,text,href){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;
+  if(href){const a=document.createElement('a');a.href=href;a.textContent=text;a.target='_blank';a.rel='noopener';dd.append(a)}else dd.textContent=text;$('dl').append(dt,dd)}
+function fill(r,w,c){
+  const im=!!safe(w.img);pp.style.background=bgOf(w,0);pp.classList.toggle('lt',!im&&LT.includes(col(w)));pp.classList.toggle('img',im);
+  pp.querySelector('b').style.borderRadius=c.querySelector('b').style.borderRadius;
+  pp.querySelector('video')?.remove();
+  if(safe(w.video)){const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,autoplay:true,src:safe(w.video)});pp.append(v)}
+  $('dpy').textContent=w.year||'';$('dpt').textContent=w.title;$('dt').textContent=w.title;$('dl').innerHTML='';
+  if(r.pro){
+    if(PR.email)linkRow('이메일',PR.email,'mailto:'+PR.email);
+    if(PR.insta){const h=PR.insta.trim(),url=/^https:\/\//.test(h)?h:'https://instagram.com/'+h.replace(/^@/,'');linkRow('인스타그램',h.startsWith('https')?h.replace(/^https:\/\/(www\.)?/,''):'@'+h.replace(/^@/,''),/^https:\/\/[^\s"'<>]+$/.test(url)?url:'')}
+    $('dlead').textContent=PR.lead||'';
+    $('dsec').innerHTML=PR.intro?`<div class="sec"><p>${esc(PR.intro)}</p></div>`:`<div class="sec"><p>소개 글, 이메일, 인스타그램은 카드 관리 › 프로필에서 채울 수 있어요.</p></div>`;
+    return;
+  }
+  [['분류',r.name],['연도',w.year],['역할',w.role],['결과',w.result]].filter(x=>x[1]&&x[1]!=='—').forEach(([a,b])=>linkRow(a,b));
+  $('dlead').textContent=w.lead||'프로젝트를 한두 문장으로 요약하는 자리입니다.';
+  const gal=(w.gallery||[]).map(safe).filter(Boolean),media=(safe(w.video)?`<video class="media" controls preload="metadata" playsinline src="${safe(w.video)}"></video>`:'')+(safe(w.audio)?`<audio class="media" controls preload="metadata" src="${safe(w.audio)}"></audio>`:'');
+  const any=GUIDE.some(g=>w[g[1]])||gal.length;
+  $('dsec').innerHTML=media+(any
+    ? GUIDE.filter(g=>w[g[1]]).map(g=>`<div class="sec"><h3>${g[0]}</h3><p>${esc(w[g[1]])}</p></div>`).join('')+(gal.length?`<div class="gal">${gal.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('')}</div>`:'')
+    : GUIDE.map(g=>`<div class="sec"><h3>${g[0]}</h3><p>${g[2]}</p>${g[3]?`<div class="ph">${g[3]}</div>`:''}</div>`).join(''));
+}
+// 카드가 한 바퀴 돌며 포스터 자리로 (back이면 반대로)
+function fly(c,back){
+  if(still||!c.isConnected)return Promise.resolve();
+  const a=c.getBoundingClientRect(),b=pp.getBoundingClientRect();
+  if(!a.width||!b.width)return Promise.resolve();
+  const f=document.createElement('div');f.className=c.className+' fly';f.innerHTML=c.innerHTML;f.style.background=c.style.background;
+  f.querySelector('video')?.remove();document.body.append(f);
+  const s1=a.height/156,x1=a.left+a.width/2-55*s1,y1=a.top,s2=b.width/110,x2=b.left,y2=b.top;
+  const T=(x,y,s,r)=>`translate(${x}px,${y}px) scale(${s}) perspective(700px) rotateY(${r}deg)`;
+  const mx=(x1+x2)/2,my=Math.min(y1,y2)-60,ms=Math.max(s1,s2)*.75;
+  let k=[{transform:T(x1,y1,s1,0)},{transform:T(mx,my,ms,back?-200:200),offset:.5},{transform:T(x2,y2,s2,back?-360:360)}];
+  if(back)k=[{transform:T(x2,y2,s2,0)},{transform:T(mx,my,ms,-160),offset:.5},{transform:T(x1,y1,s1,-360)}];
+  c.style.visibility='hidden';
+  const an=f.animate(k,{duration:back?700:900,easing:'cubic-bezier(.55,0,.2,1)'});
+  return an.finished.catch(()=>{}).then(()=>{f.remove();c.style.visibility=''});
+}
+async function openCard(c){
+  if(busy)return;busy=true;
+  const r=rings[+c.dataset.r],w=workOf(c);opener=c;fill(r,w,c);
+  detail.hidden=false;detail.scrollTop=0;document.body.style.overflow='hidden';
+  pp.style.visibility='hidden';
+  if(!still){detail.animate([{opacity:0},{opacity:1}],{duration:500,delay:250,fill:'backwards'});$('dinfo').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:500,delay:450,fill:'backwards'})}
+  await fly(c,false);
+  pp.style.visibility='';busy=false;$('dx').focus();
+}
+async function closeDetail(){
+  if(busy||detail.hidden)return;busy=true;
+  const c=opener;
+  if(!still&&c?.isConnected){pp.style.visibility='hidden';const fa=detail.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'});await fly(c,true);detail.hidden=true;fa.cancel()}
+  pp.style.visibility='';pp.querySelector('video')?.remove();detail.querySelectorAll('.media').forEach(m=>m.pause?.());
+  detail.hidden=true;document.body.style.overflow='';busy=false;c?.focus();
+}
+$('dx').addEventListener('click',closeDetail);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!detail.hidden)closeDetail()});
+tower.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||moved>6)return;if(e.target.closest('.play')){toggleAudio(c);return}openCard(c)});
+function setMode(m,instant){
+  document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));
+  const g=m==='list'?1:0;if(g===goal&&!instant)return;
+  if(g===1){vel=0;state.forEach(s=>{s.a=((s.a+offset)%360);});offset=0}
+  from=u;goal=g;p=instant?1:0;if(instant)u=g;
+  stage.style.cursor=g?'default':'';
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.m);try{history.replaceState(null,'','#'+b.dataset.m)}catch(_){}}));
+function applyFilter(){[...ringEls,...labs].forEach(el=>el.classList.toggle('off',filt!=='all'&&el.dataset.f!=='P'&&el.dataset.f!==filt))}
+document.querySelectorAll('.tags [data-f]').forEach(b=>b.addEventListener('click',()=>{
+  filt=b.dataset.f;
+  document.querySelectorAll('.tags [data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  applyFilter();
+}));
+
+sig=JSON.stringify([FL,WK,PR]);build();
+if(location.hash==='#list')setMode('list',true);
+requestAnimationFrame(frame);
+
+// ---------- 저장된 데이터 + 관리 ----------
+let db=null,assets=null,canEdit=false,gotF=null,gotW=null,sel=null;
+const admin=$('admin'),alist=$('alist'),aform=$('aform'),anote=$('anote');
+function applyData(){
+  if(!gotF||!gotW||!gotW.length)return;
+  FL=gotF.slice().sort(byOrder);WK=gotW;rebuild();
+  if(!admin.hidden)renderList();
+}
+function showAdmin(){
+  if(STATIC)return;
+  if(!canEdit){anote.hidden=false;anote.textContent=db?'편집 권한이 있는 사람만 카드를 바꿀 수 있어요.':'저장소에 연결 중이에요. 잠시 뒤 다시 열어 주세요.'}
+  else anote.hidden=true;
+  admin.hidden=false;document.body.style.overflow='hidden';renderList();
+}
+function hideAdmin(){admin.hidden=true;document.body.style.overflow='';try{history.replaceState(null,'','#tower')}catch(_){}}
+$('ax').addEventListener('click',hideAdmin);
+addEventListener('hashchange',()=>{if(location.hash==='#admin')showAdmin()});
+if(location.hash==='#admin')showAdmin();
+
+function renderList(){
+  const fl=FL.slice().sort(byOrder);
+  alist.innerHTML=`<section class="afl"><div><h4>프로필<small>탑 맨 위 고정</small></h4></div><div class="aw"><button data-pro="1" aria-current="${sel?.t==='p'}"><span class="sw" style="background:${bgOf(proWork(),0)}"></span><span>${esc(PR.name)}</span></button></div></section>`+fl.map((f,fi)=>{
+    const ws=WK.filter(w=>w.floor===f.id).sort(byOrder);
+    return `<section class="afl"><div><h4>${esc(f.name)}<small>${f.f==='A'?'Architecture':'Visual & Content'}</small></h4>
+      <button class="mini" data-fup="${fi}" ${fi?'':'disabled'} aria-label="층 위로">↑</button><button class="mini" data-fdn="${fi}" ${fi<fl.length-1?'':'disabled'} aria-label="층 아래로">↓</button><button class="mini" data-fed="${esc(f.id)}">층 편집</button></div>
+      ${ws.map((w,j)=>`<div class="aw"><button data-w="${esc(w.id)}" aria-current="${sel?.t==='w'&&sel.id===w.id}"><span class="sw" style="background:${bgOf(w,0)}"></span><span>${w.featured?'★ ':''}${esc(w.title)||'(제목 없음)'}</span>${w.hidden?'<span class="hid">숨김</span>':''}${w.video?'<span class="hid">영상</span>':''}${w.audio?'<span class="hid">소리</span>':''}</button>
+        <button class="mini" data-up="${esc(w.id)}" ${j?'':'disabled'} aria-label="위로">↑</button><button class="mini" data-dn="${esc(w.id)}" ${j<ws.length-1?'':'disabled'} aria-label="아래로">↓</button></div>`).join('')}
+      <button class="mini" style="margin-top:6px" data-add="${esc(f.id)}">+ 카드 추가</button></section>`}).join('');
+}
+const setStatus=t=>{const s=aform.querySelector('.st');if(s)s.textContent=t};
+const errText=e=>e?.message||e?.code||'';
+async function saveWork(w){const {id,...d}=w;await db.doc('works/'+id).set(d)}
+async function saveFloor(f){const {id,...d}=f;await db.doc('floors/'+id).set(d)}
+async function swap(list,a,b,save){
+  if(!canEdit)return;const oa=list[a].order??a,ob=list[b].order??b;
+  const A={...list[a],order:ob===oa?b:ob},B={...list[b],order:ob===oa?a:oa};
+  try{await save(A);await save(B)}catch(e){anote.hidden=false;anote.textContent='순서를 저장하지 못했어요: '+errText(e)}
+}
+alist.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.pro){sel={t:'p'};renderList();profileForm()}
+  else if(d.w){sel={t:'w',id:d.w};renderList();workForm(WK.find(w=>w.id===d.w))}
+  else if(d.fed){sel={t:'f',id:d.fed};renderList();floorForm(FL.find(f=>f.id===d.fed))}
+  else if(d.up||d.dn){const w=WK.find(x=>x.id===(d.up||d.dn)),ws=WK.filter(x=>x.floor===w.floor).sort(byOrder),i=ws.indexOf(w);swap(ws,i,d.up?i-1:i+1,saveWork)}
+  else if(d.fup||d.fdn){const fl=FL.slice().sort(byOrder),i=+(d.fup||d.fdn);swap(fl,i,d.fup?i-1:i+1,saveFloor)}
+  else if(d.add){const ws=WK.filter(x=>x.floor===d.add);
+    const w={id:'w'+Date.now().toString(36),floor:d.add,title:'',year:'',color:'cream',role:'',result:'',lead:'',img:'',gallery:[],ctx:'',mine:'',proc:'',out:'',order:Math.max(-1,...ws.map(x=>x.order??0))+1,hidden:false,_new:1};
+    sel={t:'w',id:w.id};workForm(w)}
+});
+$('addFloor').addEventListener('click',()=>{
+  const f={id:'f'+Date.now().toString(36),name:'',f:'V',order:Math.max(-1,...FL.map(x=>x.order??0))+1,_new:1};
+  sel={t:'f',id:f.id};renderList();floorForm(f);
+});
+const field=(id,label,v,area,ph)=>`<label for="${id}">${label}</label>${area?`<textarea id="${id}">${esc(v)}</textarea>`:`<input type="text" id="${id}" value="${esc(v)}"${ph?` placeholder="${esc(ph)}"`:''}>`}`;
+const lock=()=>canEdit?'':'<p class="note" style="padding:0">보기 전용이에요. 편집 권한이 있어야 저장돼요.</p>';
+const swatches=c=>`<div class="sws" style="margin-top:10px" role="group" aria-label="표지 색">${Object.keys(C).map(k=>`<button style="background:${C[k]}" data-c="${k}" aria-pressed="${c===k}" aria-label="${CN[k]}" title="${CN[k]}"></button>`).join('')}</div>`;
+
+function floorForm(f){
+  const cnt=WK.filter(w=>w.floor===f.id).length;
+  aform.innerHTML=`${lock()}<h3 style="margin:0">${f._new?'새 층':'층 편집'}</h3>${field('fn','층 이름',f.name)}
+   <label for="ff">태그</label><select id="ff"><option value="A" ${f.f==='A'?'selected':''}>Architecture</option><option value="V" ${f.f!=='A'?'selected':''}>Visual &amp; Content</option></select>
+   <div class="acts"><button class="pill pri" id="fsave">저장</button>${f._new?'':`<button class="pill warn" id="fdel" ${cnt?'disabled title="카드를 먼저 옮기거나 지워야 해요"':''}>층 삭제</button>`}<span class="st">${cnt?`카드 ${cnt}개`:''}</span></div>`;
+  $('fsave').onclick=async()=>{
+    const o={id:f.id,name:$('fn').value.trim()||'이름 없는 층',f:$('ff').value,order:f.order??0};
+    setStatus('저장 중…');try{await saveFloor(o);delete f._new;setStatus('저장했어요')}catch(e){setStatus('저장 실패: '+errText(e))}
+  };
+  const del=$('fdel');if(del)del.onclick=async()=>{
+    if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='정말 삭제';return}
+    try{await db.doc('floors/'+f.id).delete();sel=null;aform.innerHTML='<p class="note" style="padding:0">층을 지웠어요.</p>'}catch(e){setStatus('삭제 실패')}
+  };
+}
+
+function profileForm(){
+  const w={...PR};
+  const draw=()=>{
+    aform.innerHTML=`${lock()}<h3 style="margin:0">프로필</h3><p class="note" style="padding:0;margin:6px 0 0">탑 맨 위에 고정되는 카드예요. 누르면 소개 화면이 열려요.</p>
+    ${field('pn','이름 (카드 제목)',w.name)}${field('pl','한 줄 소개',w.lead)}${field('pi','소개 글',w.intro,1)}
+    <div class="two"><div>${field('pe','이메일',w.email,0,'name@example.com')}</div><div>${field('pg','인스타그램',w.insta,0,'@아이디 또는 https:// 주소')}</div></div>
+    <label>프로필 사진</label>
+    <div class="cov"><div class="pv" style="background:${bgOf({img:w.photo,color:w.color},0)}"></div>
+      <div><input type="file" id="pimg" accept="image/*" class="file" aria-label="프로필 사진 올리기"><br>
+      <button class="mini" id="pno" style="margin-top:8px" ${w.photo?'':'disabled'}>사진 빼기</button>${swatches(col(w))}</div></div>
+    <div class="acts"><button class="pill pri" id="psave">저장</button><span class="st"></span></div>`;
+    const read=()=>Object.assign(w,{name:$('pn').value.trim(),lead:$('pl').value.trim(),intro:$('pi').value.trim(),email:$('pe').value.trim(),insta:$('pg').value.trim()});
+    aform.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{read();w.color=b.dataset.c;draw()});
+    $('pno').onclick=()=>{read();w.photo='';draw()};
+    $('pimg').onchange=async e=>{const f=e.target.files[0];if(!f)return;read();setStatus('사진 올리는 중…');try{w.photo=await up(f);draw();setStatus('사진을 올렸어요. 저장을 눌러야 반영돼요.')}catch(err){setStatus('올리지 못했어요: '+errText(err))}};
+    $('psave').onclick=async()=>{read();setStatus('저장 중…');try{await db.doc('site/profile').set({...w,name:w.name||'강승재'});setStatus('저장했어요')}catch(e){setStatus('저장 실패: '+errText(e))}};
+  };
+  draw();
+}
+
+function workForm(w0){
+  const w={...w0,gallery:[...(w0.gallery||[])]};
+  const draw=()=>{
+    aform.innerHTML=`${lock()}<h3 style="margin:0">${w._new?'새 카드':'카드 편집'}</h3>
+    ${field('wt','제목',w.title)}
+    <div class="two"><div><label for="wf">층</label><select id="wf">${FL.slice().sort(byOrder).map(f=>`<option value="${esc(f.id)}" ${f.id===w.floor?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div><div>${field('wy','연도',w.year)}</div></div>
+    <div class="two"><div>${field('wr','역할',w.role)}</div><div>${field('wo','결과',w.result)}</div></div>
+    ${field('wl','한 줄 소개',w.lead,1)}
+    <label class="chk"><input type="checkbox" id="wfe" ${w.featured?'checked':''}> ★ 대표작: 사이트를 열 때 이 카드가 층의 정면에서 시작 (층마다 하나)</label>
+    <label>표지</label>
+    <div class="cov"><div class="pv" style="background:${bgOf(w,0)}"></div>
+      <div><input type="file" id="wimg" accept="image/*" class="file" aria-label="표지 이미지 올리기"><br>
+      <button class="mini" id="noimg" style="margin-top:8px" ${w.img?'':'disabled'}>이미지 빼기 (색 블록으로)</button>${swatches(col(w))}</div></div>
+    <label for="wv">영상 (카드에 마우스를 올리면 무음 반복, 32MB 이하 mp4·webm)</label>
+    <div class="row2"><input type="file" id="wv" accept="video/mp4,video/webm" class="file">${w.video?'<span class="ok">영상 있음</span><button class="mini" id="nov">영상 빼기</button>':''}</div>
+    <label for="wa">소리 (카드의 ▶로 15초 미리듣기, mp3·m4a·wav)</label>
+    <div class="row2"><input type="file" id="wa" accept="audio/*" class="file">${w.audio?'<span class="ok">소리 있음</span><button class="mini" id="noa">소리 빼기</button>':''}</div>
+    <label for="was">미리듣기 시작 위치 (초)</label><input type="text" inputmode="numeric" id="was" value="${esc(w.aStart||0)}" style="max-width:120px">
+    ${field('wc','맥락',w.ctx,1)}${field('wm','내 역할',w.mine,1)}${field('wp','과정',w.proc,1)}${field('wu','결과 (상세)',w.out,1)}
+    <label for="wg">상세 이미지</label><input type="file" id="wg" accept="image/*" multiple class="file">
+    <div class="gl">${w.gallery.map((u,i)=>`<div style="background-image:url('${safe(u)}')"><button data-gx="${i}" aria-label="이미지 빼기">×</button></div>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="wh" ${w.hidden?'checked':''}> 사이트에서 숨기기</label>
+    <div class="acts"><button class="pill pri" id="wsave">저장</button>${w._new?'':'<button class="pill warn" id="wdel">삭제</button>'}<span class="st"></span></div>`;
+    bind();
+  };
+  const read=()=>{Object.assign(w,{title:$('wt').value.trim(),floor:$('wf').value,year:$('wy').value.trim(),role:$('wr').value.trim(),result:$('wo').value.trim(),lead:$('wl').value.trim(),ctx:$('wc').value.trim(),mine:$('wm').value.trim(),proc:$('wp').value.trim(),out:$('wu').value.trim(),hidden:$('wh').checked,featured:$('wfe').checked,aStart:Math.max(0,parseFloat($('was').value)||0)})};
+  const upTo=(key,msg)=>async e=>{const f=e.target.files[0];if(!f)return;read();setStatus(msg+' 올리는 중…');
+    try{w[key]=await up(f);draw();setStatus(msg+'을(를) 올렸어요. 저장을 눌러야 반영돼요.')}catch(err){setStatus('올리지 못했어요: '+errText(err))}};
+  const bind=()=>{
+    aform.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{read();w.color=b.dataset.c;draw()});
+    $('noimg').onclick=()=>{read();w.img='';draw()};
+    if($('nov'))$('nov').onclick=()=>{read();w.video='';draw()};
+    if($('noa'))$('noa').onclick=()=>{read();w.audio='';draw()};
+    aform.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{read();w.gallery.splice(+b.dataset.gx,1);draw()});
+    $('wimg').onchange=upTo('img','표지');$('wv').onchange=upTo('video','영상');$('wa').onchange=upTo('audio','소리');
+    $('wg').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;read();
+      try{for(let i=0;i<fs.length;i++){setStatus(`이미지 올리는 중 ${i+1}/${fs.length}`);w.gallery.push(await up(fs[i]))}draw();setStatus('이미지를 올렸어요. 저장을 눌러야 반영돼요.')}catch(err){draw();setStatus('일부를 올리지 못했어요: '+errText(err))}};
+    $('wsave').onclick=async()=>{read();if(!w.title){setStatus('제목을 적어 주세요');$('wt').focus();return}
+      if(w.floor!==w0.floor)w.order=Math.max(-1,...WK.filter(x=>x.floor===w.floor).map(x=>x.order??0))+1;
+      const {_new,...o}=w;setStatus('저장 중…');
+      try{
+        await saveWork(o);
+        if(o.featured)for(const x of WK.filter(x=>x.floor===o.floor&&x.id!==o.id&&x.featured))await saveWork({...x,featured:false});
+        delete w._new;w0=o;sel={t:'w',id:w.id};setStatus('저장했어요')}catch(e){setStatus('저장 실패: '+errText(e))}};
+    const del=$('wdel');if(del)del.onclick=async()=>{
+      if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='정말 삭제';return}
+      try{await db.doc('works/'+w.id).delete();sel=null;aform.innerHTML='<p class="note" style="padding:0">카드를 지웠어요.</p>'}catch(e){setStatus('삭제 실패')}};
+  };
+  draw();
+}
+// 큰 사진은 긴 변 2000px로 줄여서 올림. 영상·소리는 그대로(32MB까지)
+async function up(file){
+  if(!assets)throw new Error('업로드 권한이 없어요');
+  if(file.size>32*1024*1024)throw new Error('32MB보다 커요. 더 짧게 자르거나 압축해 주세요');
+  let blob=file;
+  if(/^image\/(jpeg|png|webp)$/.test(file.type)){
+    try{const bmp=await createImageBitmap(file),k=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+      if(k<1||file.size>1.5e6){const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+        cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+        blob=await new Promise(r=>cv.toBlob(r,file.type==='image/png'?'image/png':'image/jpeg',.85))||file}}catch(_){}
+  }
+  const r=await assets.upload(blob);return '/_blob/'+r.id;
+}
+
+(async()=>{
+  const cl=window.claude;if(STATIC||!cl?.use)return;
+  try{
+    const [d,a,us]=await Promise.all([cl.use('db'),cl.use('assets'),cl.use('user')]);
+    db=d;assets=a;
+    try{canEdit=!!(us&&await us.canEdit())}catch(_){canEdit=false}
+    if(!canEdit&&assets)canEdit=true;
+    $('toAdmin').hidden=!canEdit;
+    if(!admin.hidden)showAdmin();
+  }catch(_){}
+})();
+// 저장된 데이터를 먼저 받고(최대 1.2초), 표지를 미리 불러온 뒤(최대 1.2초) 인트로를 한 번만 시작
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const dataReady=new Promise(res=>{(async()=>{
+  const cl=window.claude;if(STATIC||!cl?.use)return res();
+  try{
+    db=await cl.use('db');if(!db)return res();
+    const got={};const mark=k=>{got[k]=1;if(got.f&&got.w&&got.p)res()};
+    db.collection('floors').onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;gotF=s.docs.map(x=>({id:x.id,...x.data()}));mark('f');applyData()},()=>mark('f'));
+    db.collection('works').onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;gotW=s.docs.map(x=>({id:x.id,...x.data()}));mark('w');applyData()},()=>mark('w'));
+    db.doc('site/profile').onSnapshot(s=>{if(s.exists){PR={...PR0,...s.data()};rebuild();if(!admin.hidden)renderList()}if(!s.metadata.fromCache)mark('p')},()=>mark('p'));
+  }catch(_){res()}
+})()});
+(async()=>{
+  await Promise.race([dataReady,wait(1200)]);
+  await wait(30); // 대기 중인 재구성 반영
+  const urls=[...new Set(rings.flatMap(r=>r.items.map(w=>safe(w.img))).filter(Boolean))];
+  await Promise.race([Promise.all(urls.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(r);i.src=u}))),wait(1200)]);
+  go=true;stage.classList.remove('wait');
+})();
+}
+</script>
+</body>
+</html>
