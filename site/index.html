@@ -339,8 +339,12 @@ function drawConst(t){
   const segs=pts.length-1,pr=still?1:Math.min(1,(t-cst.t0)/(Math.max(1400,segs*420))),upto=pr*segs;
   // 선 끝이 점에 닿을 때마다 그 카드의 벨
   const reached=Math.floor(upto+1e-6);if(cst.played==null)cst.played=-1;
-  for(let k=cst.played+1;k<=reached&&k<pts.length;k++)tone(noteOf(pts[k].w),(k-cst.played-1)*.09,k?.045:.05,panOf(pts[k].c),k===segs?4.2:3.2);
+  for(let k=cst.played+1;k<=reached&&k<pts.length;k++){const d=(k-cst.played-1)*.09,q=pts[k];
+    tone(noteOf(q.w),d,k?.045:.05,panOf(q.c),k===segs?4.2:3.2);d?setTimeout(()=>glow(q.c),d*1000):glow(q.c)}
   cst.played=Math.max(cst.played,reached);
+  // 다 그어진 뒤엔 이어진 카드 중 하나가 가끔(3~6초마다) 반짝이며 제 음을 냄
+  if(pr>=1){if(!cst.tw)cst.tw=t+2500+Math.random()*2000;
+    else if(t>cst.tw){const q=pts[Math.floor(Math.random()*pts.length)];glow(q.c);tone(noteOf(q.w),0,.035,panOf(q.c),3.6);cst.tw=t+3000+Math.random()*3000}}
   sx.strokeStyle=sx.fillStyle='#f3f1ea';sx.lineWidth=1.2;sx.globalAlpha=.7;sx.shadowColor='rgba(0,0,0,.8)';sx.shadowBlur=3;sx.setLineDash([]);sx.beginPath();
   for(let k=0;k<segs&&k<upto;k++){const a=pts[k],b=pts[k+1],f=Math.min(1,upto-k);sx.moveTo(a.x,a.y);sx.lineTo(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f)}
   sx.stroke();sx.globalAlpha=.9;
@@ -498,6 +502,7 @@ function swoosh(f0,f1,dur,amp=.05,when=0){
 // 카드마다 정해진 음: 카드 id로 고름(같은 카드는 늘 같은 음). 프로필은 으뜸음 D
 const noteOf=w=>{if(!w||w.pro)return 62;let h=0;for(const ch of String(w.id||w.title))h=(h*31+ch.charCodeAt(0))>>>0;return PENT[3+h%10]};
 const panOf=c=>{const b=c?.getBoundingClientRect?.();return b&&b.width?((b.left+b.width/2)/innerWidth-.5)*1.4:0};
+const glow=c=>{if(!c)return;c.classList.remove('glow');void c.offsetWidth;c.classList.add('glow')};
 let passT=0;
 tower.addEventListener('animationend',e=>{if(e.animationName==='cglow')e.target.classList.remove('glow')});
 function passNote(c,i){
@@ -506,7 +511,7 @@ function passNote(c,i){
   const now=performance.now(),gap=drag||Math.abs(vel)>15?90:2200;if(now-passT<gap)return;passT=now;
   if(!audible())return;
   tone(noteOf(workOf(c)),0,.042,(i%2?.35:-.35),3.6);
-  c.classList.remove('glow');void c.offsetWidth;c.classList.add('glow'); // 음이 날 때 카드가 살짝 빛남
+  glow(c); // 음이 날 때 카드가 살짝 빛남
 }
 let bellT=0;
 function bell(c){
