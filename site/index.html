@@ -323,12 +323,16 @@ function drawConst(t){
   if(tg!==cst.tag)cst={tag:tg,t0:t};if(!tg||!detail.hidden)return;cst.drawn=1;
   const st=stage.getBoundingClientRect(),pts=[];
   rings.forEach((r,i)=>{if(r.pro)return;r.items.forEach((w,j)=>{const c=cardEls[i][j];if(!c||c.classList.contains('off')||c.classList.contains('gone'))return;
-    if(!tagsOf(w).includes(tg))return;const b=c.getBoundingClientRect();if(!b.width)return;pts.push({x:b.left+b.width/2-st.left,y:b.top+b.height/2-st.top,y0:yOf(w)||9999,o:i*100+j})})});
+    if(!tagsOf(w).includes(tg))return;const b=c.getBoundingClientRect();if(!b.width)return;pts.push({x:b.left+b.width/2-st.left,y:b.top+b.height/2-st.top,y0:yOf(w)||9999,o:i*100+j,w,c})})});
   if(!pts.length)return;
   pts.sort((a,b)=>a.y0-b.y0||a.o-b.o);
-  const pc=cardEls[0]?.[0];if(pc){const b=pc.getBoundingClientRect();if(b.width)pts.unshift({x:b.left+b.width/2-st.left,y:b.top+b.height/2-st.top,pro:1})}
+  const pc=cardEls[0]?.[0];if(pc){const b=pc.getBoundingClientRect();if(b.width)pts.unshift({x:b.left+b.width/2-st.left,y:b.top+b.height/2-st.top,pro:1,w:{pro:1},c:pc})}
   if(pts.length<2)return;
-  const pr=still?1:Math.min(1,(t-cst.t0)/1400),segs=pts.length-1,upto=pr*segs;
+  const segs=pts.length-1,pr=still?1:Math.min(1,(t-cst.t0)/(Math.max(1400,segs*420))),upto=pr*segs;
+  // 선 끝이 점에 닿을 때마다 그 카드의 벨
+  const reached=Math.floor(upto+1e-6);if(cst.played==null)cst.played=-1;
+  for(let k=cst.played+1;k<=reached&&k<pts.length;k++)tone(noteOf(pts[k].w),(k-cst.played-1)*.09,k?.045:.05,panOf(pts[k].c),k===segs?4.2:3.2);
+  cst.played=Math.max(cst.played,reached);
   sx.strokeStyle=sx.fillStyle='#f3f1ea';sx.lineWidth=1.2;sx.globalAlpha=.7;sx.shadowColor='rgba(0,0,0,.8)';sx.shadowBlur=3;sx.setLineDash([]);sx.beginPath();
   for(let k=0;k<segs&&k<upto;k++){const a=pts[k],b=pts[k+1],f=Math.min(1,upto-k);sx.moveTo(a.x,a.y);sx.lineTo(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f)}
   sx.stroke();sx.globalAlpha=.9;
@@ -429,35 +433,75 @@ function toggleAudio(c){
 }
 au.addEventListener('ended',stopAudio);
 
-// 배경음악: 끊김 없는 루프(Web Audio). 브라우저 정책상 첫 클릭·키 입력 때 시작, 끄면 기억
-const BGM={ctx:null,gain:null,src:null,buf:null,url:'',on:localStorage.getItem('bgm')!=='off',duck:0,started:false,vol:.32};
+// 배경음악: 끊김 없는 루프(Web Audio). 열 때마다 항상 켜진 상태로 시작.
+// 브라우저 정책상 실제 소리는 첫 클릭·터치·키 입력 때 나옴(그 전에 미리 받아 둠)
+const BGM={ctx:null,gain:null,src:null,buf:null,url:'',on:true,duck:0,started:false,vol:.32};
 const bgmBtn=$('bgmb');
+const audible=()=>!!(BGM.ctx&&BGM.on&&BGM.ctx.state==='running');
 function bgmLevel(){if(!BGM.gain)return;const v=BGM.on&&!BGM.duck?BGM.vol:0,t=BGM.ctx.currentTime;BGM.gain.gain.cancelScheduledValues(t);BGM.gain.gain.setTargetAtTime(v,t,v?1.2:.35)}
+function bgmShow(){bgmBtn.setAttribute('aria-pressed',BGM.on);bgmBtn.title=BGM.on?'소리 끄기':'소리 켜기';bgmBtn.classList.toggle('live',audible())}
 async function bgmStart(){
-  if(BGM.started||!BGM.url||!BGM.on)return;BGM.started=true;
-  try{const C=window.AudioContext||window.webkitAudioContext;BGM.ctx=new C();BGM.gain=BGM.ctx.createGain();BGM.gain.gain.value=0;BGM.gain.connect(BGM.ctx.destination);
+  if(BGM.started||!BGM.url)return;BGM.started=true;
+  try{const C=window.AudioContext||window.webkitAudioContext;BGM.ctx=new C();BGM.ctx.onstatechange=bgmShow;
+    BGM.gain=BGM.ctx.createGain();BGM.gain.gain.value=0;BGM.gain.connect(BGM.ctx.destination);sfxInit();
     const ab=await (await fetch(BGM.url)).arrayBuffer();BGM.buf=await new Promise((ok,no)=>BGM.ctx.decodeAudioData(ab,ok,no));
-    BGM.src=BGM.ctx.createBufferSource();BGM.src.buffer=BGM.buf;BGM.src.loop=true;BGM.src.connect(BGM.gain);BGM.src.start();BGM.t0=BGM.ctx.currentTime;bgmBtn.classList.add('live');bgmLevel();
+    BGM.src=BGM.ctx.createBufferSource();BGM.src.buffer=BGM.buf;BGM.src.loop=true;BGM.src.connect(BGM.gain);BGM.src.start();bgmLevel();bgmShow();
   }catch(_){BGM.started=false}
 }
-function bgmSet(on){BGM.on=on;localStorage.setItem('bgm',on?'on':'off');bgmBtn.setAttribute('aria-pressed',on);bgmBtn.title=on?'배경음악 끄기':'배경음악 켜기';
-  if(on){BGM.ctx?.resume();bgmStart()}bgmLevel()}
-function bgmInit(url){url=safe(url)||'';if(url===BGM.url)return;BGM.url=url;bgmBtn.hidden=!url;bgmBtn.setAttribute('aria-pressed',BGM.on&&!!url);bgmBtn.title=BGM.on?'배경음악 끄기':'배경음악 켜기'}
-bgmBtn.addEventListener('click',e=>{e.stopPropagation();bgmSet(!(BGM.on&&BGM.started))});
-['pointerdown','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.target===bgmBtn||bgmBtn.contains(e.target))return;bgmStart();BGM.ctx?.resume()},{passive:true}));
-// 카드 벨: 배경음악이 켜져 있을 때만, 지금 흐르는 코드의 음 하나를 아주 작게
-const CHT=[[66,69,73,76,81],[66,69,73,74,78],[66,69,71,73,78],[67,71,74,76,78],[64,69,73,76,81],[66,69,71,74,78],[66,69,71,73,74],[67,71,74,76,79]];
+function bgmSet(on){BGM.on=on;if(on)BGM.ctx?.resume();bgmLevel();bgmShow()}
+function bgmInit(url){url=safe(url)||'';if(url===BGM.url)return;BGM.url=url;bgmBtn.hidden=!url;bgmShow();bgmStart()}
+// 버튼: 아직 소리가 안 나고 있으면 켜기, 나고 있으면 끄기
+bgmBtn.addEventListener('click',e=>{e.stopPropagation();bgmSet(!audible())});
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,e=>{if(bgmBtn.contains(e.target))return;if(!BGM.started)bgmStart();if(BGM.on)BGM.ctx?.resume()},{passive:true}));
+
+// ---------- 효과음: 모두 D장조 5음계(D E F# A B)라 배경음악 코드 어디에도 부딪히지 않음 ----------
+const PENT=[];for(let o=0;o<3;o++)[62,64,66,69,71].forEach(m=>PENT.push(m+12*o));PENT.push(98); // D4 … D7
+const SFX={out:null,rev:null,noise:null};
+function sfxInit(){
+  const c=BGM.ctx;if(!c||SFX.out)return;
+  SFX.out=c.createGain();SFX.out.gain.value=.9;SFX.out.connect(c.destination);
+  const cv=c.createConvolver(),n=Math.floor(c.sampleRate*2.8),ir=c.createBuffer(2,n,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
+  cv.buffer=ir;SFX.rev=c.createGain();SFX.rev.gain.value=.55;SFX.rev.connect(cv);cv.connect(SFX.out);
+  const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;SFX.noise=nb;
+}
+function sfxDest(pan){const c=BGM.ctx,g=c.createGain();let o=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan||0));g.connect(p);o=p}o.connect(SFX.out);o.connect(SFX.rev);return g}
+// 벨 한 음 (FM 사인)
+function tone(m,when=0,amp=.045,pan=0,dur=3.2){
+  if(!audible()||!SFX.out)return;
+  const c=BGM.ctx,t=c.currentTime+Math.max(0,when),f=440*2**((m-69)/12);
+  const o=c.createOscillator(),md=c.createOscillator(),mg=c.createGain(),g=sfxDest(pan);
+  o.frequency.value=f;md.frequency.value=f*2;mg.gain.setValueAtTime(f*1.2,t);mg.gain.exponentialRampToValueAtTime(1,t+1.2);
+  md.connect(mg);mg.connect(o.frequency);o.connect(g);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.start(t);md.start(t);o.stop(t+dur+.1);md.stop(t+dur+.1);
+}
+// 바람 소리 (필터 지난 잡음, 주파수가 미끄러짐)
+function swoosh(f0,f1,dur,amp=.05,when=0){
+  if(!audible()||!SFX.noise)return;
+  const c=BGM.ctx,t=c.currentTime+when,s=c.createBufferSource(),bp=c.createBiquadFilter(),g=sfxDest(0);
+  s.buffer=SFX.noise;s.loop=true;bp.type='bandpass';bp.Q.value=1.4;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  s.connect(bp);bp.connect(g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+dur*.45);g.gain.linearRampToValueAtTime(0,t+dur);
+  s.start(t);s.stop(t+dur+.05);
+}
+// 카드마다 정해진 음: 카드 id로 고름(같은 카드는 늘 같은 음). 프로필은 으뜸음 D
+const noteOf=w=>{if(!w||w.pro)return 62;let h=0;for(const ch of String(w.id||w.title))h=(h*31+ch.charCodeAt(0))>>>0;return PENT[3+h%10]};
+const panOf=c=>{const b=c?.getBoundingClientRect?.();return b&&b.width?((b.left+b.width/2)/innerWidth-.5)*1.4:0};
 let bellT=0;
 function bell(c){
-  if(touch||!BGM.src||!BGM.on||BGM.duck||BGM.ctx.state!=='running')return;
-  const now=BGM.ctx.currentTime;if(now-bellT<.12)return;bellT=now;
-  const pos=((now-BGM.t0)%128+128)%128,ch=CHT[Math.floor(pos/16)%8],k=(+c.dataset.r*3+ +c.dataset.j)%ch.length,f=440*2**((ch[k]-69)/12);
-  const o=BGM.ctx.createOscillator(),m=BGM.ctx.createOscillator(),mg=BGM.ctx.createGain(),g=BGM.ctx.createGain();
-  o.frequency.value=f;m.frequency.value=f*2;mg.gain.setValueAtTime(f*1.2,now);mg.gain.exponentialRampToValueAtTime(1,now+1.2);
-  m.connect(mg);mg.connect(o.frequency);o.connect(g);g.connect(BGM.ctx.destination);
-  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.045,now+.01);g.gain.exponentialRampToValueAtTime(.0001,now+3.2);
-  o.start(now);m.start(now);o.stop(now+3.3);m.stop(now+3.3);
+  if(touch||BGM.duck)return;const now=performance.now();if(now-bellT<120)return;bellT=now;
+  tone(noteOf(workOf(c)),0,.045,panOf(c));
 }
+// Tower↔List: 카드가 쏟아지듯 5음계를 타고 내려가거나(→List) 모이며 올라감(→Tower)
+function cascade(toList){
+  if(!audible())return;
+  const N=16,T=1.25;
+  for(let i=0;i<N;i++){const q=i/(N-1),at=toList?T*Math.sqrt(q):T*(1-Math.sqrt(1-q)),idx=toList?PENT.length-1-i:i;
+    tone(PENT[Math.max(0,Math.min(PENT.length-1,idx))],at+Math.random()*.02,.03*(1-.35*q)+.01,(i%2?.5:-.5)*(.3+.7*q),2.4)}
+}
+// 카드 펼치기: 바람 소리 → 도착할 때 그 카드 음으로 화음 하나 / 닫기: 반대로 짧게
+function sfxOpen(w){if(!audible())return;const m=noteOf(w);swoosh(260,2600,.85,.05);[m-12,m-5,m,m+7].forEach((n,k)=>tone(n,.82+k*.045,k?.03:.035,(k-1.5)*.25,3.6))}
+function sfxClose(w){if(!audible())return;swoosh(2200,240,.6,.04);tone(noteOf(w)-12,.6,.03,0,2.6)}
 // 다른 소리가 나면 잠시 줄였다가 끝나면 다시
 const bgmDuck=d=>{BGM.duck=Math.max(0,BGM.duck+d);bgmLevel()};
 document.addEventListener('play',e=>{if(e.target.muted)return;if(!e.target._dk){e.target._dk=1;bgmDuck(1)}},true);
@@ -520,7 +564,7 @@ function fly(c,back){
 }
 async function openCard(c){
   if(busy)return;busy=true;
-  const r=rings[+c.dataset.r],w=workOf(c);opener=c;fill(r,w,c);
+  const r=rings[+c.dataset.r],w=workOf(c);opener=c;fill(r,w,c);sfxOpen(w);
   try{if(location.hash!==cardHash(w))history.replaceState(null,'',cardHash(w))}catch(_){}
   detail.hidden=false;detail.scrollTop=0;document.body.style.overflow='hidden';
   pp.style.visibility='hidden';
@@ -530,7 +574,7 @@ async function openCard(c){
 }
 async function closeDetail(){
   if(busy||detail.hidden)return;busy=true;
-  const c=opener;
+  const c=opener;if(c?.dataset)sfxClose(workOf(c));
   if(!still&&c?.isConnected){pp.style.visibility='hidden';const fa=detail.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'});await fly(c,true);detail.hidden=true;fa.cancel()}
   pp.style.visibility='';pp.querySelector('video')?.remove();detail.querySelectorAll('.media').forEach(m=>m.pause?.());
   detail.hidden=true;document.body.style.overflow='';busy=false;c?.focus();
@@ -542,6 +586,7 @@ tower.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||move
 function setMode(m,instant){
   document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));
   const g=m==='list'?1:0;if(g===goal&&!instant)return;
+  if(!instant)cascade(g===1);
   if(g===1){vel=0;state.forEach(s=>{s.a=((s.a+offset)%360);});offset=0}
   from=u;goal=g;p=instant?1:0;if(instant)u=g;
   stage.style.cursor=g?'default':'';
