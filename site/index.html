@@ -324,13 +324,15 @@ function drawConst(t){
   const st=stage.getBoundingClientRect(),pts=[];
   rings.forEach((r,i)=>{if(r.pro)return;r.items.forEach((w,j)=>{const c=cardEls[i][j];if(!c||c.classList.contains('off')||c.classList.contains('gone'))return;
     if(!tagsOf(w).includes(tg))return;const b=c.getBoundingClientRect();if(!b.width)return;pts.push({x:b.left+b.width/2-st.left,y:b.top+b.height/2-st.top,y0:yOf(w)||9999,o:i*100+j})})});
-  if(pts.length<2)return;
+  if(!pts.length)return;
   pts.sort((a,b)=>a.y0-b.y0||a.o-b.o);
+  const pc=cardEls[0]?.[0];if(pc){const b=pc.getBoundingClientRect();if(b.width)pts.unshift({x:b.left+b.width/2-st.left,y:b.top+b.height/2-st.top,pro:1})}
+  if(pts.length<2)return;
   const pr=still?1:Math.min(1,(t-cst.t0)/1400),segs=pts.length-1,upto=pr*segs;
   sx.strokeStyle=sx.fillStyle='#f3f1ea';sx.lineWidth=1.2;sx.globalAlpha=.7;sx.shadowColor='rgba(0,0,0,.8)';sx.shadowBlur=3;sx.setLineDash([]);sx.beginPath();
   for(let k=0;k<segs&&k<upto;k++){const a=pts[k],b=pts[k+1],f=Math.min(1,upto-k);sx.moveTo(a.x,a.y);sx.lineTo(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f)}
   sx.stroke();sx.globalAlpha=.9;
-  pts.forEach((q,k)=>{if(k>upto+.001)return;sx.beginPath();sx.arc(q.x,q.y,3,0,6.283);sx.fill()});sx.shadowBlur=0;sx.globalAlpha=1;
+  pts.forEach((q,k)=>{if(k>upto+.001)return;sx.beginPath();sx.arc(q.x,q.y,q.pro?4.5:3,0,6.283);sx.fill()});sx.shadowBlur=0;sx.globalAlpha=1;
 }
 
 let drag=null,offset=0,vel=0,last=performance.now(),moved=0;
