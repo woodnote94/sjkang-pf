@@ -43,7 +43,7 @@ button:focus-visible,.row:focus-visible{outline:2px solid #f6e9a6;outline-offset
 .tags{padding:8px clamp(16px,4vw,40px) 16px;border-top:1px solid #1c1c1c;padding-top:20px}
 .note{color:var(--dim);font-size:13px;padding:0 clamp(16px,4vw,40px) 24px}
 #detail{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto}
-.dhead{position:sticky;top:0;display:flex;justify-content:flex-end;padding:16px clamp(16px,4vw,40px);z-index:2}
+.dhead{position:sticky;top:0;display:flex;justify-content:flex-end;gap:8px;padding:16px clamp(16px,4vw,40px);z-index:2}
 .dgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 80px}
 .poster{position:sticky;top:76px;align-self:start;aspect-ratio:110/156;padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;justify-content:space-between;color:#111;font:700 clamp(18px,2.4vw,28px)/1.2 "Noto Sans KR",sans-serif}
 .poster i{font:500 14px "Space Grotesk",sans-serif;font-style:normal;opacity:.7}
@@ -100,7 +100,7 @@ button:focus-visible,.row:focus-visible{outline:2px solid #f6e9a6;outline-offset
 .file{font-size:14px;color:var(--dim)}
 .card.gone{visibility:hidden}
 #fadeR{position:absolute;top:0;right:0;bottom:0;width:72px;background:linear-gradient(to right,transparent,var(--bg));pointer-events:none;z-index:4;opacity:0}
-#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sky,#cst{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#cst{z-index:1}
 .card em{position:absolute;font-style:normal}
 .card .play{top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:11px;cursor:pointer;grid-auto-flow:column;gap:2px;align-items:end;padding-bottom:9px;padding-top:9px}
 .card .play:not(:has(s)){align-items:center;padding:0}
@@ -130,10 +130,11 @@ button:focus-visible,.row:focus-visible{outline:2px solid #f6e9a6;outline-offset
   <nav aria-label="보기">
     <button class="pill" id="m-tower" aria-pressed="true" data-m="tower">Tower</button>
     <button class="pill" id="m-list" aria-pressed="false" data-m="list">List</button>
+    <button class="pill" id="byYear" aria-pressed="false" title="층을 연도별로 다시 쌓기">Years</button>
     <button class="pill" id="bgmb" aria-pressed="false" aria-label="배경음악" hidden><span class="eq" aria-hidden="true"><s></s><s></s><s></s></span></button>
   </nav>
 </header>
-<div id="track"><div id="stage" class="wait" aria-label="작업 타워: 드래그해서 돌리고 카드를 눌러 열기"><canvas id="sky" aria-hidden="true"></canvas><div id="tower"></div><div id="fadeR" aria-hidden="true"></div></div></div>
+<div id="track"><div id="stage" class="wait" aria-label="작업 타워: 드래그해서 돌리고 카드를 눌러 열기"><canvas id="sky" aria-hidden="true"></canvas><div id="tower"></div><canvas id="cst" aria-hidden="true"></canvas><div id="fadeR" aria-hidden="true"></div></div></div>
 <nav class="tags" aria-label="태그">
   <button class="pill" id="f-all" aria-pressed="true" data-f="all"># All</button>
   <span id="tagx"></span>
@@ -141,7 +142,7 @@ button:focus-visible,.row:focus-visible{outline:2px solid #f6e9a6;outline-offset
 <div class="foot"><span>© SJ Kang</span></div>
 
 <div id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dt">
-  <div class="dhead"><button class="pill" id="dx">닫기</button></div>
+  <div class="dhead"><button class="pill" id="dlink">링크 복사</button><button class="pill" id="dx">닫기</button></div>
   <div class="dgrid">
     <div class="poster" id="dp"><i id="dpy"></i><b></b><span id="dpt"></span></div>
     <div class="info" id="dinfo">
@@ -221,19 +222,32 @@ const bgOf=(w,grad)=>safe(w.img)?`${grad?'linear-gradient(to top,rgba(0,0,0,.7),
 const byOrder=(a,b)=>(a.order??0)-(b.order??0);
 const clamp=x=>Math.min(1,Math.max(0,x));
 const shapes=['50%','0','50% 0','0 50%'];
-const tower=$('tower'),stage=$('stage'),fadeR=$('fadeR'),sky=$('sky'),sx=sky.getContext('2d');
+const cstC=$('cst'),cx2=cstC.getContext('2d'),tower=$('tower'),stage=$('stage'),fadeR=$('fadeR'),sky=$('sky'),sx=sky.getContext('2d');
 const gap=165,rnd={},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let rings=[],state=[],ringEls=[],labs=[],cardEls=[],n=0,filt='all';
-let ip=still||location.hash==='#list'?1:0; // 인트로 진행도
+let ip=still||/^#(list|w\/|about)/.test(location.hash)?1:0; // 인트로 진행도
 let go=false; // 데이터·표지를 받은 뒤에 인트로 시작
 const touch=matchMedia('(hover: none)').matches,track=$('track');
 let rbT=0,sig='';const rebuild=()=>{clearTimeout(rbT);rbT=setTimeout(()=>{const g=JSON.stringify([FL,WK,PR]);if(g===sig)return;sig=g;build()},0)};
 
+// 연도 보기: 위가 최근, 아래가 처음. 한 장뿐인 해는 다음 해와 묶어 층이 너무 많아지지 않게
+let byYear=false;
+const yOf=w=>+((String(w.year||'').match(/\d{4}/)||[])[0]||0);
+function yearRings(){
+  const vis=WK.filter(w=>!w.hidden),ys=[...new Set(vis.map(yOf).filter(Boolean))].sort((a,b)=>a-b),out=[];let cur=null;
+  ys.forEach(y=>{const it=vis.filter(w=>yOf(w)===y);if(!cur)cur={a:y,b:y,items:[]};cur.b=y;cur.items.push(...it);if(cur.items.length>=2){out.push(cur);cur=null}});
+  if(cur){if(out.length){const l=out[out.length-1];l.b=cur.b;l.items.push(...cur.items)}else out.push(cur)}
+  const rs=out.reverse().map(g=>({id:'y'+g.a,name:g.a===g.b?String(g.a):g.a+'–'+String(g.b).slice(2),f:'Y',items:g.items.sort((x,y)=>yOf(x)-yOf(y)||byOrder(x,y))}));
+  const none=vis.filter(w=>!yOf(w));if(none.length)rs.push({id:'y0',name:'연도 미정',f:'Y',items:none});
+  return rs;
+}
 function proWork(){return {id:'_pro',title:PR.name||'SJ Kang',year:'About',color:PR.color,img:PR.photo,lead:PR.lead,pro:1}}
 function build(){
-  const fr=FL.map(f=>({...f,items:WK.filter(w=>w.floor===f.id&&!w.hidden).sort(byOrder)})).filter(r=>r.items.length);
+  let fr;
+  if(byYear)fr=yearRings();
+  else{fr=FL.map(f=>({...f,items:WK.filter(w=>w.floor===f.id&&!w.hidden).sort(byOrder)})).filter(r=>r.items.length);
   fr.forEach(r=>{if(!(r.id in rnd))rnd[r.id]=Math.random()});
-  fr.sort((a,b)=>rnd[a.id]-rnd[b.id]);
+  fr.sort((a,b)=>rnd[a.id]-rnd[b.id]);}
   rings=[{id:'_pro',name:'About',f:'P',pro:1,items:[proWork()]},...fr];
   bgmInit(PR.bgm);
   n=rings.length;
@@ -258,7 +272,7 @@ let scale=1,listX0=-400,stageH=600,stageW=0,labX=16;
 function layout(){
   const w=stage.clientWidth,h=stage.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
   const rmax=Math.max(260,...state.map(x=>x.R));scale=Math.min(1,w/(2*rmax+200),h/(gap*Math.max(n,1)+300));
-  stageH=h;stageW=w;sky.width=w*dpr;sky.height=h*dpr;sx.setTransform(dpr,0,0,dpr,0,0);
+  stageH=h;stageW=w;sky.width=cstC.width=w*dpr;sky.height=cstC.height=h*dpr;sx.setTransform(dpr,0,0,dpr,0,0);cx2.setTransform(dpr,0,0,dpr,0,0);
   if(!labs[0])return;
   const lab=labs[0].getBoundingClientRect(),st=stage.getBoundingClientRect();
   listX0=(lab.left-st.left+84-w/2)/scale+55;labX=lab.left-st.left;
@@ -297,9 +311,27 @@ function drawSky(t,cx,cy,u,ie){
     p.px=X;p.py=Y;
   }
   if(streak.length){sx.globalAlpha=.3;sx.lineWidth=1.1;sx.beginPath();for(let i=0;i<streak.length;i+=4){sx.moveTo(streak[i],streak[i+1]);sx.lineTo(streak[i+2],streak[i+3])}sx.stroke();streak.length=0}
+  drawConst(t);
   sx.globalAlpha=1;
 }
 const streak=[];
+// 태그 별자리: 태그를 고르면 그 태그 카드들을 연도 순서대로 가는 선으로 잇고, 선이 서서히 그어짐
+let cst={tag:null,t0:0};
+function drawConst(t){
+  const tg=filt.startsWith('t:')?filt.slice(2):null,sx=cx2;
+  if(cst.drawn){sx.clearRect(0,0,stageW,stageH);cst.drawn=0}
+  if(tg!==cst.tag)cst={tag:tg,t0:t};if(!tg||!detail.hidden)return;cst.drawn=1;
+  const st=stage.getBoundingClientRect(),pts=[];
+  rings.forEach((r,i)=>{if(r.pro)return;r.items.forEach((w,j)=>{const c=cardEls[i][j];if(!c||c.classList.contains('off')||c.classList.contains('gone'))return;
+    if(!tagsOf(w).includes(tg))return;const b=c.getBoundingClientRect();if(!b.width)return;pts.push({x:b.left+b.width/2-st.left,y:b.top+b.height/2-st.top,y0:yOf(w)||9999,o:i*100+j})})});
+  if(pts.length<2)return;
+  pts.sort((a,b)=>a.y0-b.y0||a.o-b.o);
+  const pr=still?1:Math.min(1,(t-cst.t0)/1400),segs=pts.length-1,upto=pr*segs;
+  sx.strokeStyle=sx.fillStyle='#f3f1ea';sx.lineWidth=1.2;sx.globalAlpha=.7;sx.shadowColor='rgba(0,0,0,.8)';sx.shadowBlur=3;sx.setLineDash([]);sx.beginPath();
+  for(let k=0;k<segs&&k<upto;k++){const a=pts[k],b=pts[k+1],f=Math.min(1,upto-k);sx.moveTo(a.x,a.y);sx.lineTo(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f)}
+  sx.stroke();sx.globalAlpha=.9;
+  pts.forEach((q,k)=>{if(k>upto+.001)return;sx.beginPath();sx.arc(q.x,q.y,3,0,6.283);sx.fill()});sx.shadowBlur=0;sx.globalAlpha=1;
+}
 
 let drag=null,offset=0,vel=0,last=performance.now(),moved=0;
 let tx=-12,ty=0,cx=-12,cy=0;
@@ -357,7 +389,7 @@ function frame(t){
   drawSky(t,cx,cy,u,outE(ip));
   requestAnimationFrame(frame);
 }
-tower.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(!c)return;if(state[c.dataset.r])state[c.dataset.r].slow=.15;hoverVideo(c,true)});
+tower.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(!c)return;if(!c.contains(e.relatedTarget))bell(c);if(state[c.dataset.r])state[c.dataset.r].slow=.15;hoverVideo(c,true)});
 tower.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;if(state[c.dataset.r])state[c.dataset.r].slow=1;hoverVideo(c,false)});
 let ldrag=null;
 const rowAt=cy0=>{const b=stage.getBoundingClientRect(),i=Math.round((cy0-b.top-stageH/2)/(gap*scale)+(n-1)/2);return i>=0&&i<n?i:-1};
@@ -403,7 +435,7 @@ async function bgmStart(){
   if(BGM.started||!BGM.url||!BGM.on)return;BGM.started=true;
   try{const C=window.AudioContext||window.webkitAudioContext;BGM.ctx=new C();BGM.gain=BGM.ctx.createGain();BGM.gain.gain.value=0;BGM.gain.connect(BGM.ctx.destination);
     const ab=await (await fetch(BGM.url)).arrayBuffer();BGM.buf=await new Promise((ok,no)=>BGM.ctx.decodeAudioData(ab,ok,no));
-    BGM.src=BGM.ctx.createBufferSource();BGM.src.buffer=BGM.buf;BGM.src.loop=true;BGM.src.connect(BGM.gain);BGM.src.start();bgmBtn.classList.add('live');bgmLevel();
+    BGM.src=BGM.ctx.createBufferSource();BGM.src.buffer=BGM.buf;BGM.src.loop=true;BGM.src.connect(BGM.gain);BGM.src.start();BGM.t0=BGM.ctx.currentTime;bgmBtn.classList.add('live');bgmLevel();
   }catch(_){BGM.started=false}
 }
 function bgmSet(on){BGM.on=on;localStorage.setItem('bgm',on?'on':'off');bgmBtn.setAttribute('aria-pressed',on);bgmBtn.title=on?'배경음악 끄기':'배경음악 켜기';
@@ -411,6 +443,19 @@ function bgmSet(on){BGM.on=on;localStorage.setItem('bgm',on?'on':'off');bgmBtn.s
 function bgmInit(url){url=safe(url)||'';if(url===BGM.url)return;BGM.url=url;bgmBtn.hidden=!url;bgmBtn.setAttribute('aria-pressed',BGM.on&&!!url);bgmBtn.title=BGM.on?'배경음악 끄기':'배경음악 켜기'}
 bgmBtn.addEventListener('click',e=>{e.stopPropagation();bgmSet(!(BGM.on&&BGM.started))});
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,e=>{if(e.target===bgmBtn||bgmBtn.contains(e.target))return;bgmStart();BGM.ctx?.resume()},{passive:true}));
+// 카드 벨: 배경음악이 켜져 있을 때만, 지금 흐르는 코드의 음 하나를 아주 작게
+const CHT=[[66,69,73,76,81],[66,69,73,74,78],[66,69,71,73,78],[67,71,74,76,78],[64,69,73,76,81],[66,69,71,74,78],[66,69,71,73,74],[67,71,74,76,79]];
+let bellT=0;
+function bell(c){
+  if(touch||!BGM.src||!BGM.on||BGM.duck||BGM.ctx.state!=='running')return;
+  const now=BGM.ctx.currentTime;if(now-bellT<.12)return;bellT=now;
+  const pos=((now-BGM.t0)%128+128)%128,ch=CHT[Math.floor(pos/16)%8],k=(+c.dataset.r*3+ +c.dataset.j)%ch.length,f=440*2**((ch[k]-69)/12);
+  const o=BGM.ctx.createOscillator(),m=BGM.ctx.createOscillator(),mg=BGM.ctx.createGain(),g=BGM.ctx.createGain();
+  o.frequency.value=f;m.frequency.value=f*2;mg.gain.setValueAtTime(f*1.2,now);mg.gain.exponentialRampToValueAtTime(1,now+1.2);
+  m.connect(mg);mg.connect(o.frequency);o.connect(g);g.connect(BGM.ctx.destination);
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.045,now+.01);g.gain.exponentialRampToValueAtTime(.0001,now+3.2);
+  o.start(now);m.start(now);o.stop(now+3.3);m.stop(now+3.3);
+}
 // 다른 소리가 나면 잠시 줄였다가 끝나면 다시
 const bgmDuck=d=>{BGM.duck=Math.max(0,BGM.duck+d);bgmLevel()};
 document.addEventListener('play',e=>{if(e.target.muted)return;if(!e.target._dk){e.target._dk=1;bgmDuck(1)}},true);
@@ -474,6 +519,7 @@ function fly(c,back){
 async function openCard(c){
   if(busy)return;busy=true;
   const r=rings[+c.dataset.r],w=workOf(c);opener=c;fill(r,w,c);
+  try{if(location.hash!==cardHash(w))history.replaceState(null,'',cardHash(w))}catch(_){}
   detail.hidden=false;detail.scrollTop=0;document.body.style.overflow='hidden';
   pp.style.visibility='hidden';
   if(!still){detail.animate([{opacity:0},{opacity:1}],{duration:500,delay:250,fill:'backwards'});$('dinfo').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:500,delay:450,fill:'backwards'})}
@@ -486,6 +532,7 @@ async function closeDetail(){
   if(!still&&c?.isConnected){pp.style.visibility='hidden';const fa=detail.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'});await fly(c,true);detail.hidden=true;fa.cancel()}
   pp.style.visibility='';pp.querySelector('video')?.remove();detail.querySelectorAll('.media').forEach(m=>m.pause?.());
   detail.hidden=true;document.body.style.overflow='';busy=false;c?.focus();
+  try{history.replaceState(null,'','#'+(goal?'list':'tower'))}catch(_){}
 }
 $('dx').addEventListener('click',closeDetail);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!detail.hidden)closeDetail()});
@@ -498,6 +545,17 @@ function setMode(m,instant){
   stage.style.cursor=g?'default':'';
 }
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.m);try{history.replaceState(null,'','#'+b.dataset.m)}catch(_){}}));
+$('byYear').addEventListener('click',e=>{byYear=!byYear;e.currentTarget.setAttribute('aria-pressed',byYear);
+  if(!still)tower.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'});build();try{localStorage.setItem('byYear',byYear?'1':'')}catch(_){}});
+// 카드 주소: #w/카드id (프로필은 #about)로 열면 그 카드 상세가 바로 뜸
+const cardHash=w=>w.pro?'#about':'#w/'+encodeURIComponent(w.id);
+function cardFromHash(){const h=location.hash;if(h==='#about')return cardEls[0]?.[0];const m=h.match(/^#w\/(.+)$/);if(!m)return null;const id=decodeURIComponent(m[1]);
+  for(let i=0;i<rings.length;i++){const j=rings[i].items.findIndex(w=>w.id===id);if(j>=0)return cardEls[i][j]}return null}
+let deepTry=0;
+function openFromHash(){const c=cardFromHash();if(c){if(detail.hidden&&!busy)openCard(c);return true}return false}
+addEventListener('hashchange',()=>{if(!openFromHash()&&!detail.hidden&&!/^#(w\/|about)/.test(location.hash))closeDetail()});
+$('dlink').addEventListener('click',async()=>{const b=$('dlink'),url=location.href;
+  try{await navigator.clipboard.writeText(url);b.textContent='복사했어요'}catch(_){b.textContent='주소창의 링크를 쓰세요'}setTimeout(()=>b.textContent='링크 복사',1800)});
 function applyFilter(){
   const tg=filt.startsWith('t:')?filt.slice(2):null;
   rings.forEach((r,i)=>{
@@ -521,7 +579,10 @@ document.querySelector('.tags').addEventListener('click',e=>{
   applyFilter();
 });
 
+try{byYear=localStorage.getItem('byYear')==='1';$('byYear').setAttribute('aria-pressed',byYear)}catch(_){}
 sig=JSON.stringify([FL,WK,PR]);build();
+// 데이터가 늦게 오는 경우(Claude 페이지)까지 몇 번 시도
+function tryDeep(){if(!/^#(w\/|about)/.test(location.hash))return;if(openFromHash()||++deepTry>20)return;setTimeout(tryDeep,400)}setTimeout(tryDeep,600);
 if(location.hash==='#list')setMode('list',true);
 requestAnimationFrame(frame);
 
