@@ -467,7 +467,7 @@ function bgmSet(on){BGM.on=on;if(on)BGM.ctx?.resume();bgmLevel();bgmShow()}
 function bgmInit(url){url=safe(url)||'';if(url===BGM.url)return;BGM.url=url;bgmBtn.hidden=!url;bgmShow();bgmStart()}
 // 버튼: 아직 소리가 안 나고 있으면 켜기, 나고 있으면 끄기
 bgmBtn.addEventListener('click',e=>{e.stopPropagation();bgmSet(!audible())});
-['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,e=>{if(bgmBtn.contains(e.target))return;if(!BGM.started)bgmStart();if(BGM.on)BGM.ctx?.resume()},{passive:true}));
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,e=>{if(e.target instanceof Node&&bgmBtn.contains(e.target))return;if(!BGM.started)bgmStart();if(BGM.on)BGM.ctx?.resume()},{passive:true}));
 
 // ---------- 효과음: 모두 D장조 5음계(D E F# A B)라 배경음악 코드 어디에도 부딪히지 않음 ----------
 const PENT=[];for(let o=0;o<3;o++)[62,64,66,69,71].forEach(m=>PENT.push(m+12*o));PENT.push(98); // D4 … D7
@@ -633,13 +633,13 @@ function setMode(m,instant){
   from=u;goal=g;p=instant?1:0;if(instant)u=g;
   stage.style.cursor=g?'default':'';
 }
-document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.m);try{history.replaceState(null,'','#'+b.dataset.m)}catch(_){}}));
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.m);try{history.replaceState(null,'',b.dataset.m==='list'?'#list':location.pathname+location.search)}catch(_){}}));
 $('byYear').addEventListener('click',e=>{byYear=!byYear;e.currentTarget.setAttribute('aria-pressed',byYear);
   if(!still)tower.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'});build();try{localStorage.setItem('byYear',byYear?'1':'')}catch(_){}});
 // 카드 주소: #w/카드id (프로필은 #about)로 열면 그 카드 상세가 바로 뜸
 const cardHash=w=>w.pro?'#about':'#w/'+encodeURIComponent(w.id);
-// 기본 주소: 태그를 골랐으면 #t/태그(받는 사람 맞춤 경로), 아니면 #tower/#list
-const baseHash=()=>filt.startsWith('t:')?'#t/'+encodeURIComponent(filt.slice(2)):'#'+(goal?'list':'tower');
+// 기본 주소: 태그를 골랐으면 #t/태그(받는 사람 맞춤 경로), List면 #list, 아니면 주소 끝을 비움(#tower는 같은 id 요소로 화면이 튀어서 안 씀)
+const baseHash=()=>filt.startsWith('t:')?'#t/'+encodeURIComponent(filt.slice(2)):goal?'#list':location.pathname+location.search;
 function cardFromHash(){const h=location.hash;if(h==='#about')return cardEls[0]?.[0];const m=h.match(/^#w\/(.+)$/);if(!m)return null;const id=decodeURIComponent(m[1]);
   for(let i=0;i<rings.length;i++){const j=rings[i].items.findIndex(w=>w.id===id);if(j>=0)return cardEls[i][j]}return null}
 let deepTry=0;
@@ -693,7 +693,7 @@ function showAdmin(){
   else anote.hidden=true;
   admin.hidden=false;document.body.style.overflow='hidden';renderList();
 }
-function hideAdmin(){admin.hidden=true;document.body.style.overflow='';try{history.replaceState(null,'','#tower')}catch(_){}}
+function hideAdmin(){admin.hidden=true;document.body.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
 $('ax').addEventListener('click',hideAdmin);
 addEventListener('hashchange',()=>{if(location.hash==='#admin')showAdmin()});
 if(location.hash==='#admin')showAdmin();
