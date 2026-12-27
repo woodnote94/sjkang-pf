@@ -393,6 +393,7 @@ function frame(t){
         if(e<=0){if(c.style.visibility!=='hidden')c.style.visibility='hidden';return}
         if(c.style.visibility)c.style.visibility='';
         if(r.pro)drop=-q*140;else{th-=Math.sign(s.speed||1)*q*130;rad+=q*340;drop=q*q*90}
+        if((e>=1||ip>=1)&&!c._s.l){c._s.l=1;land(c)}
         if(ip>=1)c._s=null;
       }
       const nrm=((th%360)+540)%360-180;
@@ -410,7 +411,7 @@ function frame(t){
   drawSky(t,cx,cy,u,outE(ip));
   requestAnimationFrame(frame);
 }
-tower.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(!c)return;if(!c.contains(e.relatedTarget))bell(c);if(state[c.dataset.r])state[c.dataset.r].slow=.15;hoverVideo(c,true)});
+tower.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(!c)return;if(!c.contains(e.relatedTarget)){bell(c);if(!touch)glow(c)}if(state[c.dataset.r])state[c.dataset.r].slow=.15;hoverVideo(c,true)});
 tower.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;if(state[c.dataset.r])state[c.dataset.r].slow=1;hoverVideo(c,false)});
 let ldrag=null;
 const rowAt=cy0=>{const b=stage.getBoundingClientRect(),i=Math.round((cy0-b.top-stageH/2)/(gap*scale)+(n-1)/2);return i>=0&&i<n?i:-1};
@@ -503,6 +504,10 @@ function swoosh(f0,f1,dur,amp=.05,when=0){
 const noteOf=w=>{if(!w||w.pro)return 62;let h=0;for(const ch of String(w.id||w.title))h=(h*31+ch.charCodeAt(0))>>>0;return PENT[3+h%10]};
 const panOf=c=>{const b=c?.getBoundingClientRect?.();return b&&b.width?((b.left+b.width/2)/innerWidth-.5)*1.4:0};
 const glow=c=>{if(!c)return;c.classList.remove('glow');void c.offsetWidth;c.classList.add('glow')};
+// 인트로: 카드가 제자리에 들어서는 순간 빛나며 제 음. 한꺼번에 몰리면 0.07초씩 벌려서
+let landAt=0;
+function land(c){const now=performance.now()/1000;landAt=Math.max(now,landAt+.07);const d=landAt-now;
+  d>.01?setTimeout(()=>glow(c),d*1000):glow(c);tone(noteOf(workOf(c)),d,.03,panOf(c)*.8,3.4)}
 let passT=0;
 tower.addEventListener('animationend',e=>{if(e.animationName==='cglow')e.target.classList.remove('glow')});
 function passNote(c,i){
@@ -539,7 +544,9 @@ function cascade(toList){
   v.forEach((m,k)=>rhodes(m-12+(k>2?12:0),at+.05+k*.03,.012,(k-2)*.2,4));
 }
 // 카드 펼치기: 바람 소리 → 도착할 때 그 카드 음으로 화음 하나 / 닫기: 반대로 짧게
-function sfxOpen(w){if(!audible())return;const m=noteOf(w);swoosh(260,2600,.85,.05);[m-12,m-5,m,m+7].forEach((n,k)=>tone(n,.82+k*.045,k?.03:.035,(k-1.5)*.25,3.6))}
+// 카드 펼치기: 바람 소리 → 도착할 때 그 카드 음의 배음렬(1·2·3·4·5·6·8배음)을 두 옥타브 아래 바탕음부터 순서대로, 순한 사인으로
+function sfxOpen(w){if(!audible())return;const m=noteOf(w)-24;swoosh(260,2600,.85,.05);
+  [1,2,3,4,5,6,8].forEach((n,k)=>tone(m+12*Math.log2(n),.8+k*.055,.034/Math.pow(n,.55),(k%2?.4:-.4)*(k/6),k?4:4.6,1,.002,.3))}
 function sfxClose(w){if(!audible())return;swoosh(2200,240,.6,.04);tone(noteOf(w)-12,.6,.03,0,2.6)}
 // 다른 소리가 나면 잠시 줄였다가 끝나면 다시
 const bgmDuck=d=>{BGM.duck=Math.max(0,BGM.duck+d);bgmLevel()};
