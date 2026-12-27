@@ -90,8 +90,14 @@ button:focus-visible,.row:focus-visible{outline:2px solid #f6e9a6;outline-offset
 .gl div button{position:absolute;top:2px;right:2px;background:#000c;color:#fff;border:0;min-width:28px;min-height:28px;cursor:pointer}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:24px;position:sticky;bottom:0;background:#0c0c0c;padding:12px 0;border-top:1px solid #222}
 .acts .st{color:var(--dim);font-size:13px}
-#bgmb{padding:0;width:44px;display:inline-flex;align-items:center;justify-content:center}
-#bgmb .eq{display:flex;gap:3px;align-items:flex-end;height:14px}#bgmb .eq s{display:block;width:3px;height:4px;background:currentColor;border-radius:1px}
+#bgmb{padding:0;width:44px;display:inline-flex;align-items:center;justify-content:center;position:relative}
+/* 소리가 안 날 때: 스피커 + 숨 쉬듯 퍼지는 고리 = '누르면 소리', 날 때: 채워진 버튼 + 움직이는 막대 */
+#bgmb[aria-pressed]{background:transparent;color:var(--ink);border-color:#666}#bgmb.live{background:var(--ink);color:#000;border-color:var(--ink)}
+#bgmb .eq{display:none}#bgmb.live .eq{display:flex}#bgmb.live .spk{display:none}
+#bgmb:not(.live)::after{content:"";position:absolute;inset:-1px;border-radius:999px;border:1px solid var(--ink);animation:sndp 2.4s ease-out infinite;pointer-events:none}
+@keyframes sndp{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(1.45);opacity:0}}
+@media (prefers-reduced-motion:reduce){#bgmb::after{animation:none!important;opacity:0}}
+#bgmb .eq{gap:3px;align-items:flex-end;height:14px}#bgmb .eq s{display:block;width:3px;height:4px;background:currentColor;border-radius:1px}
 #bgmb.live[aria-pressed=true] .eq s{animation:eqb 1.6s ease-in-out infinite}#bgmb[aria-pressed=true] .eq s:nth-child(2){animation-delay:-.5s}#bgmb[aria-pressed=true] .eq s:nth-child(3){animation-delay:-1s}
 /* 탑 연주: 음이 날 때 카드 둘레가 잠깐 빛남 */
 .card.glow{animation:cglow 2.4s ease-out}
@@ -124,6 +130,21 @@ button:focus-visible,.row:focus-visible{outline:2px solid #f6e9a6;outline-offset
 .chk{display:flex!important;gap:8px;align-items:center;color:var(--ink)!important;font-size:14px!important}
 .chk input{width:20px;height:20px}
 #stage.wait #tower,#stage.wait .label{visibility:hidden}
+/* 첫 화면: 별만 떠 있고 가운데 Build */
+#gate{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+#gate[hidden]{display:none}
+#build{position:relative;min-height:58px;padding:0 38px;font-size:19px;letter-spacing:.06em;border-color:var(--ink);background:rgba(0,0,0,.35);backdrop-filter:blur(2px)}
+#build::before,#build::after{content:"";position:absolute;inset:-1px;border-radius:999px;border:1px solid var(--ink);animation:sndp 2.8s ease-out infinite;pointer-events:none}
+#build::after{animation-delay:1.4s}
+#build:hover{background:var(--ink);color:#000}
+#gate p{margin:6px 0 0;font:400 13px "Noto Sans KR",sans-serif;color:#a5a39b}
+#quiet{background:none;border:0;color:#77756e;font:400 13px "Noto Sans KR",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
+#gate.out{animation:gout .7s ease-in forwards;pointer-events:none}#gate.out #build{animation:bcol .55s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes gout{to{opacity:0}}@keyframes bcol{60%{transform:scale(.25);filter:brightness(3)}100%{transform:scale(.05);opacity:0}}
+#burst{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle,rgba(255,250,235,1) 0,rgba(255,244,214,.55) 22%,rgba(255,244,214,.12) 48%,rgba(255,244,214,0) 70%)}
+#burst.go{animation:burst 1.4s cubic-bezier(.2,.6,.3,1)}
+@keyframes burst{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(9)}}
+@media (prefers-reduced-motion:reduce){#build::before,#build::after,#burst.go,#gate.out #build{animation:none!important}}
 @media (hover:none){#track{height:calc(max(560px,100vh - 120px) + 70vh)}#stage{position:sticky;top:0}}
 @media (prefers-reduced-motion:reduce){.ring,.label{transition:none}}
 </style>
@@ -135,10 +156,10 @@ button:focus-visible,.row:focus-visible{outline:2px solid #f6e9a6;outline-offset
     <button class="pill" id="m-tower" aria-pressed="true" data-m="tower">Tower</button>
     <button class="pill" id="m-list" aria-pressed="false" data-m="list">List</button>
     <button class="pill" id="byYear" aria-pressed="false" title="층을 연도별로 다시 쌓기">Years</button>
-    <button class="pill" id="bgmb" aria-pressed="false" aria-label="배경음악" hidden><span class="eq" aria-hidden="true"><s></s><s></s><s></s></span></button>
+    <button class="pill" id="bgmb" aria-pressed="false" aria-label="소리" hidden><svg class="spk" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.5 9.2h3.6L12 5v14l-4.9-4.2H3.5z" fill="currentColor"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="eq" aria-hidden="true"><s></s><s></s><s></s></span></button>
   </nav>
 </header>
-<div id="track"><div id="stage" class="wait" aria-label="작업 타워: 드래그해서 돌리고 카드를 눌러 열기"><canvas id="sky" aria-hidden="true"></canvas><div id="tower"></div><canvas id="cst" aria-hidden="true"></canvas><div id="fadeR" aria-hidden="true"></div></div></div>
+<div id="track"><div id="stage" class="wait" aria-label="작업 타워: 드래그해서 돌리고 카드를 눌러 열기"><canvas id="sky" aria-hidden="true"></canvas><div id="gate" hidden><button class="pill" id="build"><span>Build</span></button><p>소리와 함께 탑을 짓습니다</p><button id="quiet">조용히 보기</button></div><div id="burst" aria-hidden="true"></div><div id="tower"></div><canvas id="cst" aria-hidden="true"></canvas><div id="fadeR" aria-hidden="true"></div></div></div>
 <nav class="tags" aria-label="태그">
   <button class="pill" id="f-all" aria-pressed="true" data-f="all"># All</button>
   <span id="tagx"></span>
@@ -232,7 +253,22 @@ let rings=[],state=[],ringEls=[],labs=[],cardEls=[],n=0,filt='all';
 let ip=still||/^#(list|w\/|about)/.test(location.hash)?1:0;
 let wantTag=(location.hash.match(/^#t\/(.+)$/)||[])[1];try{wantTag=wantTag&&decodeURIComponent(wantTag)}catch(_){wantTag=null} // 인트로 진행도
 let go=false; // 데이터·표지를 받은 뒤에 인트로 시작
+// 첫 화면(Build): 인트로를 보여줄 때만. 카드·태그·List 주소로 들어오면 건너뜀
+let ready=false,built=!(ip<1&&!/^#(t\/|admin|list|w\/|about)/.test(location.hash)),boost=0;
+function maybeGo(){if(ready&&built&&!go){go=true;stage.classList.remove('wait')}}
 const touch=matchMedia('(hover: none)').matches,track=$('track');
+function doBuild(withSound=true){
+  if(built)return;built=true;const g=$('gate');
+  if(!withSound)bgmSet(false);else{bgmSet(true);const r=BGM.ctx?.resume();r&&r.then?r.then(sfxBuild,()=>{}):sfxBuild()}
+  g.classList.add('out');setTimeout(()=>{g.hidden=true},720);
+  const bu=$('burst');bu.classList.remove('go');void bu.offsetWidth;bu.classList.add('go');
+  boost=still?0:1; // 별이 잠깐 빠르게 돌며 모여듦
+  setTimeout(maybeGo,still?0:420);
+}
+$('gate').hidden=built;
+$('gate').addEventListener('click',e=>{if(e.target.closest('#quiet'))return;doBuild(true)});
+$('quiet').addEventListener('click',e=>{e.stopPropagation();doBuild(false)});
+if(!built)setTimeout(()=>$('build').focus({preventScroll:true}),50);
 let rbT=0,sig='';const rebuild=()=>{clearTimeout(rbT);rbT=setTimeout(()=>{const g=JSON.stringify([FL,WK,PR]);if(g===sig)return;sig=g;build()},0)};
 
 // 연도 보기: 위가 최근, 아래가 처음. 한 장뿐인 해는 다음 해와 묶어 층이 너무 많아지지 않게
@@ -371,7 +407,7 @@ function frame(t){
   if(go&&ip<1)ip=Math.min(1,ip+dt/5.4);
   if(touch){const r=track.getBoundingClientRect(),q=clamp(-r.top/Math.max(1,r.height-stageH));tx=-28+q*44;ty=0}
   if(!drag){offset+=vel*dt;vel*=0.94}
-  if(!still)spin+=(3*(1-u))*dt;
+  if(!still)spin+=(3*(1-u)+boost*38)*dt;boost=Math.max(0,boost-dt*.7);
   const k=still?1:Math.min(1,dt*4);cx+=(tx*(1-u)-cx)*k;cy+=(ty*(1-u)-cy)*k;
   state.forEach((s,i)=>{
     const r=rings[i];
@@ -386,13 +422,14 @@ function frame(t){
     labs[i].style.opacity=ip<1?smooth(clamp((ip*5.4-i*.38)/1.4)):'';
     cardEls[i].forEach((c,j)=>{
       const lag=clamp(u*1.25-j*0.03),v=u>=1?1:u<=0?0:lag;
-      let th=r.pro?(still?0:Math.sin(t/1600)*14):s.a+offset+j*step,rad=s.R,drop=0;
+      let th=r.pro?(still?0:Math.sin(t/1600)*14):s.a+offset+j*step,rad=s.R,drop=0,sc=1;
       // 입장: 각 줄이 도는 방향을 따라 바깥 궤도에서 한 장씩 미끄러져 들어옴
       if(c._s){
         const e=smooth(clamp((ip*5.4-c._s.d)/2)),q=1-e;
         if(e<=0){if(c.style.visibility!=='hidden')c.style.visibility='hidden';return}
         if(c.style.visibility)c.style.visibility='';
         if(r.pro)drop=-q*140;else{th-=Math.sign(s.speed||1)*q*130;rad+=q*340;drop=q*q*90}
+        sc=.15+.85*smooth(clamp(e*1.6)); // 빛 한 점에서 카드로 자라남
         if((e>=1||ip>=1)&&!c._s.l){c._s.l=1;land(c)}
         if(ip>=1)c._s=null;
       }
@@ -403,12 +440,12 @@ function frame(t){
       let X0=rad*Math.sin(th*D),Z0=rad*Math.cos(th*D),x1=listX0+j*sp-s.off;
       const out=v>.5&&x1<listX0-60;if(out!==!!c._h){c._h=out;c.classList.toggle('gone',out)}
       let X=X0+(x1-X0)*v,Y=y+drop+(r.pro&&!still?Math.sin(t/900)*5*(1-v):0),Z=Z0*(1-v),R=th-nrm*v;
-      c.style.transform=`translate3d(${X}px,${Y}px,${Z}px) rotateY(${R}deg)`;
+      c.style.transform=`translate3d(${X}px,${Y}px,${Z}px) rotateY(${R}deg)`+(sc<1?` scale(${sc})`:'');
     });
   });
   tower.style.transform=`scale(${scale}) rotateX(${cx}deg) rotateY(${cy}deg)`;
   fadeR.style.opacity=u;
-  drawSky(t,cx,cy,u,outE(ip));
+  drawSky(t,cx,cy,u,1); // 별은 첫 화면부터 제자리에 떠 있음(Build 때 잠깐 빠르게 돎)
   requestAnimationFrame(frame);
 }
 tower.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(!c)return;if(!c.contains(e.relatedTarget)){bell(c);if(!touch)glow(c)}if(state[c.dataset.r])state[c.dataset.r].slow=.15;hoverVideo(c,true)});
@@ -455,7 +492,7 @@ const BGM={ctx:null,gain:null,src:null,buf:null,url:'',on:true,duck:0,started:fa
 const bgmBtn=$('bgmb');
 const audible=()=>!!(BGM.ctx&&BGM.on&&BGM.ctx.state==='running');
 function bgmLevel(){if(!BGM.gain)return;const v=BGM.on&&!BGM.duck?BGM.vol:0,t=BGM.ctx.currentTime;BGM.gain.gain.cancelScheduledValues(t);BGM.gain.gain.setTargetAtTime(v,t,v?1.2:.35)}
-function bgmShow(){bgmBtn.setAttribute('aria-pressed',BGM.on);bgmBtn.title=BGM.on?'소리 끄기':'소리 켜기';bgmBtn.classList.toggle('live',audible())}
+function bgmShow(){const a=audible();bgmBtn.setAttribute('aria-pressed',a);bgmBtn.title=a?'소리 끄기':'눌러서 소리 켜기';bgmBtn.classList.toggle('live',a)}
 async function bgmStart(){
   if(BGM.started||!BGM.url)return;BGM.started=true;
   try{const C=window.AudioContext||window.webkitAudioContext;BGM.ctx=new C();BGM.ctx.onstatechange=bgmShow;
@@ -547,6 +584,7 @@ function cascade(toList){
 // 카드 펼치기: 바람 소리 → 도착할 때 그 카드 음의 배음렬(1·2·3·4·5·6·8배음)을 두 옥타브 아래 바탕음부터 순서대로, 순한 사인으로
 function sfxOpen(w){if(!audible())return;const m=noteOf(w)-24;swoosh(260,2600,.85,.05);
   [1,2,3,4,5,6,8].forEach((n,k)=>tone(m+12*Math.log2(n),.8+k*.055,.034/Math.pow(n,.55),(k%2?.4:-.4)*(k/6),k?4:4.6,1,.002,.3))}
+function sfxBuild(){if(!SFX.out)return;swoosh(180,2400,1.4,.045);[1,2,3,4,5,6,8,10,12].forEach((n,k)=>tone(38+12*Math.log2(n),.05+k*.11,.04/Math.pow(n,.5),(k%2?.5:-.5)*(k/8),5,1,.002,.3))}
 function sfxClose(w){if(!audible())return;swoosh(2200,240,.6,.04);tone(noteOf(w)-12,.6,.03,0,2.6)}
 // 다른 소리가 나면 잠시 줄였다가 끝나면 다시
 const bgmDuck=d=>{BGM.duck=Math.max(0,BGM.duck+d);bgmLevel()};
@@ -640,8 +678,8 @@ function setMode(m,instant){
   from=u;goal=g;p=instant?1:0;if(instant)u=g;
   stage.style.cursor=g?'default':'';
 }
-document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.m);try{history.replaceState(null,'',b.dataset.m==='list'?'#list':location.pathname+location.search)}catch(_){}}));
-$('byYear').addEventListener('click',e=>{byYear=!byYear;e.currentTarget.setAttribute('aria-pressed',byYear);
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{doBuild();setMode(b.dataset.m);try{history.replaceState(null,'',b.dataset.m==='list'?'#list':location.pathname+location.search)}catch(_){}}));
+$('byYear').addEventListener('click',e=>{doBuild();byYear=!byYear;e.currentTarget.setAttribute('aria-pressed',byYear);
   if(!still)tower.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'});build();try{localStorage.setItem('byYear',byYear?'1':'')}catch(_){}});
 // 카드 주소: #w/카드id (프로필은 #about)로 열면 그 카드 상세가 바로 뜸
 const cardHash=w=>w.pro?'#about':'#w/'+encodeURIComponent(w.id);
@@ -673,7 +711,7 @@ function tagBar(){
   document.querySelectorAll('.tags [data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===filt));
 }
 document.querySelector('.tags').addEventListener('click',e=>{
-  const b=e.target.closest('[data-f]');if(!b)return;
+  const b=e.target.closest('[data-f]');if(!b)return;doBuild();
   filt=b.dataset.f;wantTag=null;
   document.querySelectorAll('.tags [data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   applyFilter();try{history.replaceState(null,'',baseHash())}catch(_){}
@@ -874,7 +912,7 @@ const dataReady=new Promise(res=>{(async()=>{
   await wait(30); // 대기 중인 재구성 반영
   const urls=[...new Set(rings.flatMap(r=>r.items.map(w=>safe(w.img))).filter(Boolean))];
   await Promise.race([Promise.all(urls.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(r);i.src=u}))),wait(1200)]);
-  go=true;stage.classList.remove('wait');
+  ready=true;maybeGo();
 })();
 }
 </script>
